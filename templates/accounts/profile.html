@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="qm-page">
+  <div class="qm-topbar">
+    <h1>👤 Профили ман</h1>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="qm-btn" href="{% url 'mascot_shop' %}">🎭 Мағозаи Маскот</a>
+      <a class="qm-btn" href="{% url 'dashboard' %}">📊 Dashboard</a>
+    </div>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="notice">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="profile-header">
+    {% include "partials/mascot_avatar.html" with equipped=equipped %}
+    <div>
+      <h2>{{ request.user.first_name|default:request.user.username }}</h2>
+      <p class="muted">@{{ request.user.username }} · ⚡ {{ request.user.xp }} XP · 🥇 {{ profile.wins }} ғалаба</p>
+      {% if profile.bio %}<p>{{ profile.bio }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="formcard">
+    <h2>Ивази ном ва сурат</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="profile">
+      {{ profile_form.as_p }}
+      <button type="submit">Сабт кардан</button>
+    </form>
+  </div>
+
+  <div class="formcard">
+    <h2>Ивази парол</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="password">
+      {{ password_form.as_p }}
+      <button type="submit">Иваз кардани парол</button>
+    </form>
+  </div>
+
+  <div class="sectionhead">
+    <h2>🏅 Беҳтарин бозиҳои ман</h2>
+  </div>
+
+  {% for p in best_games %}
+    <div class="lb-row">
+      <strong>#{{ forloop.counter }}</strong>
+      <span>{{ p.avatar }}</span>
+      <span>{{ p.game.quiz.title }}</span>
+      <span class="lb-row-meta">{{ p.score }} хол · PIN {{ p.game.pin }}</span>
+    </div>
+  {% empty %}
+    <p class="muted">Шумо ҳанӯз бозие анҷом надодаед.</p>
+  {% endfor %}
+</div>
+{% endblock %}

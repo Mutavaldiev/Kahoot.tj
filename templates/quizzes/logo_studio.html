@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+{% block title %}AI Logo Studio · QuizMaster{% endblock %}
+
+{% block content %}
+<style>
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-logo .logo-orb,
+  .brand-logo .logo-orb.has-custom-logo {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    max-width: 42px;
+    min-height: 42px;
+    max-height: 42px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface, #ffffff) !important;
+    border: 1px solid var(--line, rgba(15, 23, 42, 0.14)) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+    overflow: hidden !important;
+    padding: 4px !important;
+    box-sizing: border-box !important;
+    opacity: 1 !important;
+  }
+
+  .brand-logo .logo-orb > svg,
+  .brand-logo .logo-orb > * {
+    position: static !important;
+    inset: auto !important;
+    margin: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 32px !important;
+    max-height: 32px !important;
+    display: block !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .brand-logo .logo-orb svg animateTransform,
+  .brand-logo .logo-orb svg animate {
+    transform-box: fill-box;
+  }
+
+  @media (max-width: 768px) {
+    .brand-logo {
+      gap: 8px;
+    }
+    .brand-logo .logo-orb,
+    .brand-logo .logo-orb.has-custom-logo {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      max-width: 36px;
+      min-height: 36px;
+      max-height: 36px;
+      border-radius: 11px;
+      padding: 3px !important;
+    }
+    .brand-logo .logo-orb > svg,
+    .brand-logo .logo-orb > * {
+      max-width: 28px !important;
+      max-height: 28px !important;
+    }
+  }
+
+  .logo-studio-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .active-logo-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+
+  .active-logo-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--surface-2, var(--bg));
+    border: 1px solid var(--line);
+    padding: 4px;
+    box-sizing: border-box;
+  }
+
+  .active-logo-box > svg {
+    width: 100%;
+    height: 100%;
+    max-width: 34px;
+    max-height: 34px;
+    display: block;
+  }
+
+  .logo-gen-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .logo-gen-form input,
+  .logo-gen-form select {
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .logo-gen-form input {
+    flex: 1;
+    min-width: 220px;
+    padding: 0 14px;
+  }
+
+  .logo-gen-form select {
+    padding: 0 12px;
+  }
+
+  .logo-card-svg {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .logo-card-svg > svg {
+    width: 100%;
+    height: 100%;
+    max-width: 72px;
+    max-height: 72px;
+    display: block;
+  }
+
+  @media (max-width: 600px) {
+    .logo-gen-form button {
+      width: 100%;
+    }
+    .active-logo-preview {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+</style>
+
+<section class="card" style="max-width:1040px;margin:0 auto;">
+  <div class="logo-studio-head">
+    <div>
+      <h2 style="margin:0;">✨ AI Logo Studio</h2>
+      <p style="margin:6px 0 0;opacity:.8;">Намунаи логотипро навис — 10 варианти гуногуни аниматсиядор мебарорад. Маҳкул нашавад, <b>More</b> пахш кун.</p>
+    </div>
+    <div class="active-logo-preview" id="activeLogoPreview">
+      <span style="font-size:12px;font-weight:700;">Логотипи фаъол:</span>
+      <span class="active-logo-box" id="activeLogoBox">
+        {% if active_logo_svg %}{{ active_logo_svg|safe }}{% else %}⚡{% endif %}
+      </span>
+    </div>
+  </div>
+
+  <form class="logo-gen-form" id="logoGenForm">
+    <input id="logoPrompt" type="text" required placeholder="Мас. барқ, китоб, дониш, градиенти бунафшу кабуд">
+    <select id="logoStyle">
+      <option value="diverse animated vector">Ҳархелаи аниматсиядор</option>
+      <option value="neon tech">Неонии технологӣ</option>
+      <option value="minimalist badge">Минималистии бадж</option>
+    </select>
+    <button type="submit" id="btnGenLogos" class="pill" style="height:44px;padding:0 18px;border:0;cursor:pointer;">10 логотип соз</button>
+  </form>
+
+  <div id="logoGrid" class="logo-grid" style="margin-top:20px;"></div>
+
+  <div style="display:flex;justify-content:center;gap:12px;margin-top:20px;">
+    <button type="button" id="btnMoreLogos" class="mode-btn" style="display:none;padding:10px 22px;font-weight:800;">More (+10)</button>
+  </div>
+</section>
+
+<script>
+(function () {
+  const form = document.getElementById("logoGenForm");
+  const promptInput = document.getElementById("logoPrompt");
+  const styleSelect = document.getElementById("logoStyle");
+  const btnGen = document.getElementById("btnGenLogos");
+  const btnMore = document.getElementById("btnMoreLogos");
+  const grid = document.getElementById("logoGrid");
+  const activeBox = document.getElementById("activeLogoBox");
+
+  let batchIndex = 0;
+  const seenTitles = [];
+
+  function getCsrf() {
+    const m = document.cookie.match(/csrftoken=([^;]+)/);
+    return m ? m[1] : "";
+  }
+
+  function namespacedSvg(svg, prefix) {
+    const ids = [];
+    const re = /id="([^"]+)"/g;
+    let match;
+    while ((match = re.exec(svg)) !== null) {
+      ids.push(match[1]);
+    }
+    let out = svg;
+    ids.forEach((id) => {
+      const nextId = `${prefix}_${id}`;
+      out = out.replace(new RegExp(`id="${id}"`, "g"), `id="${nextId}"`);
+      out = out.replace(new RegExp(`url\\(#${id}\\)`, "g"), `url(#${nextId})`);
+      out = out.replace(new RegExp(`href="#${id}"`, "g"), `href="#${nextId}"`);
+      out = out.replace(new RegExp(`xlink:href="#${id}"`, "g"), `xlink:href="#${nextId}"`);
+    });
+    return out;
+  }
+
+  function normalizeSvgBox(svg) {
+    return svg
+      .replace(/\s(width|height)="[^"]*"/gi, "")
+      .replace(/<svg\b/i, '<svg preserveAspectRatio="xMidYMid meet"');
+  }
+
+  async function selectLogo(svg) {
+    const cleanSvg = normalizeSvgBox(svg);
+    localStorage.setItem("qm_custom_logo_svg", cleanSvg);
+    activeBox.innerHTML = namespacedSvg(cleanSvg, "active");
+
+    const orb = document.getElementById("brandLogoOrb") || document.querySelector(".brand-logo .logo-orb");
+    if (orb) {
+      orb.classList.add("has-custom-logo");
+      orb.innerHTML = namespacedSvg(cleanSvg, "nav");
+    }
+
+    await fetch("/quizzes/ai/logo-studio/select/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrf() },
+      body: JSON.stringify({ svg: cleanSvg }),
+    });
+  }
+
+  function renderLogos(logos) {
+    logos.forEach((item) => {
+      seenTitles.push(item.title);
+      const card = document.createElement("div");
+      card.className = "logo-card";
+      const cardSvg = normalizeSvgBox(namespacedSvg(item.svg, `card_${batchIndex}`));
+      card.innerHTML = `
+        <div class="logo-card-svg">${cardSvg}</div>
+        <div class="logo-card-title">${item.title}</div>
+        <button type="button" class="mode-btn logo-use-btn">Интихоб барои логотип</button>
+      `;
+      card.querySelector(".logo-use-btn").addEventListener("click", () => selectLogo(item.svg));
+      grid.appendChild(card);
+    });
+  }
+
+  async function fetchBatch(isMore) {
+    const prompt = promptInput.value.trim();
+    if (!prompt) return;
+    btnGen.disabled = true;
+    btnMore.disabled = true;
+    if (!isMore) {
+      grid.innerHTML = "";
+      batchIndex = 0;
+      seenTitles.length = 0;
+    }
+
+    try {
+      const res = await fetch("/quizzes/ai/logo-studio/generate/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrf() },
+        body: JSON.stringify({
+          prompt,
+          style: styleSelect.value,
+          batch_index: batchIndex,
+          exclude_titles: seenTitles.slice(-15),
+        }),
+      });
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.logos)) {
+        renderLogos(data.logos);
+        batchIndex += 1;
+        btnMore.style.display = "inline-flex";
+      }
+    } finally {
+      btnGen.disabled = false;
+      btnMore.disabled = false;
+    }
+  }
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); fetchBatch(false); });
+  btnMore.addEventListener("click", () => fetchBatch(true));
+})();
+</script>
+{% endblock %}

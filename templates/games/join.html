@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .join-wrap {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 6px 0 18px;
+  }
+
+  .join-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: clamp(20px, 5vw, 36px) !important;
+    border-radius: 26px !important;
+    background: linear-gradient(180deg, #ffffff 0%, #faf9ff 100%) !important;
+    border: 1px solid #e6e3f7 !important;
+    box-shadow: 0 20px 46px rgba(42, 39, 99, 0.11) !important;
+  }
+
+  .join-card h1 {
+    margin: 0 0 18px !important;
+    font-size: clamp(24px, 6.2vw, 34px) !important;
+    line-height: 1.18 !important;
+    letter-spacing: -0.02em !important;
+    text-align: center;
+  }
+
+  .join-card label {
+    margin: 12px 0 6px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: #474d6b !important;
+  }
+
+  .join-card input[type="text"] {
+    min-height: 50px !important;
+    padding: 12px 15px !important;
+    border-radius: 14px !important;
+    font-size: 16px !important;
+    background: #f6f7ff !important;
+    border: 1.5px solid #e0e2f4 !important;
+  }
+
+  .join-card input[type="text"]:focus {
+    background: #fff !important;
+    border-color: #6546f5 !important;
+    box-shadow: 0 0 0 4px rgba(101, 70, 245, 0.12) !important;
+  }
+
+  .avatar-picker {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 9px;
+    margin: 8px 0 18px;
+  }
+
+  .av-option {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    height: 54px;
+    margin: 0 !important;
+    background: #f3f1ff;
+    border: 1.5px solid #e2dcff;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    user-select: none;
+  }
+
+  .av-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+  }
+
+  .av-option span {
+    font-size: 25px;
+    line-height: 1;
+  }
+
+  .av-option:hover {
+    transform: translateY(-2px);
+    background: #eae5ff;
+    border-color: #c2b3ff;
+  }
+
+  .av-option:has(input:checked),
+  .av-option.is-selected {
+    background: linear-gradient(145deg, #ede9fe, #ddd6fe);
+    border: 2px solid #6546f5;
+    box-shadow: 0 8px 18px rgba(101, 70, 245, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .join-submit {
+    width: 100%;
+    min-height: 52px !important;
+    border-radius: 15px !important;
+    font-size: 15px !important;
+    letter-spacing: 0.01em;
+  }
+
+  @media (max-width: 560px) {
+    .join-wrap {
+      padding: 0 0 12px;
+    }
+
+    .join-card {
+      padding: 20px 16px !important;
+      border-radius: 22px !important;
+    }
+
+    .avatar-picker {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .av-option {
+      height: 50px;
+      border-radius: 13px;
+    }
+
+    .av-option span {
+      font-size: 23px;
+    }
+  }
+</style>
+
+<div class="join-wrap">
+  <div class="auth-card join-card">
+    <h1>🎮 Ворид шудан ба бозӣ</h1>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <form method="post" id="joinGameForm">
+      {% csrf_token %}
+      <label for="id_pin">PIN-коди 6-рақама</label>
+      <input
+        id="id_pin"
+        type="text"
+        name="pin"
+        value="{{ prefill_pin }}"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        placeholder="Масалан: 559255"
+        maxlength="6"
+        required
+      >
+
+      <label for="id_nickname">Номи шумо</label>
+      <input
+        id="id_nickname"
+        type="text"
+        name="nickname"
+        placeholder="Номи худро ворид кунед"
+        maxlength="40"
+        required
+      >
+
+      <label>Ҳайвончаро интихоб кунед</label>
+      <div class="avatar-picker" id="avatarPicker">
+        {% for av in avatars %}
+          <label class="av-option {% if forloop.first %}is-selected{% endif %}">
+            <input type="radio" name="avatar" value="{{ av }}" {% if forloop.first %}checked{% endif %}>
+            <span>{{ av }}</span>
+          </label>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="join-submit">Даромадан</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const picker = document.getElementById("avatarPicker");
+    if (!picker) return;
+    const options = Array.from(picker.querySelectorAll(".av-option"));
+
+    function syncSelected() {
+      options.forEach((opt) => {
+        const input = opt.querySelector('input[type="radio"]');
+        opt.classList.toggle("is-selected", Boolean(input && input.checked));
+      });
+    }
+
+    picker.addEventListener("change", syncSelected);
+    syncSelected();
+  })();
+</script>
+{% endblock %}

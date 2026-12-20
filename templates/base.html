@@ -1,0 +1,926 @@
+{% load static %}
+<!doctype html>
+<html lang="tg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}QuizMaster{% endblock %}</title>
+<<<<<<< HEAD
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=5">
+=======
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=14">
+  <style>
+    .brand-logo .logo-orb,
+    .brand-logo .logo-orb.has-custom-logo {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      max-width: 48px;
+      min-height: 48px;
+      max-height: 48px;
+      transform: translateY(-22px);
+    }
+    .brand-logo .logo-orb > svg {
+      width: 44px !important;
+      height: 44px !important;
+      min-width: 44px !important;
+      min-height: 44px !important;
+      max-width: 44px !important;
+      max-height: 44px !important;
+    }
+    @media (max-width: 768px) {
+      .brand-logo .logo-orb,
+      .brand-logo .logo-orb.has-custom-logo {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        max-width: 42px;
+        min-height: 42px;
+        max-height: 42px;
+        transform: translateY(-1px);
+      }
+      .brand-logo .logo-orb > svg {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        min-height: 38px !important;
+        max-width: 38px !important;
+        max-height: 38px !important;
+      }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        const s = JSON.parse(localStorage.getItem("qm_ui_settings_v3") || "{}");
+        const r = document.documentElement;
+        if (s.lang && ["tg", "ru", "en"].includes(s.lang)) r.setAttribute("lang", s.lang);
+        if (s.theme) r.setAttribute("data-theme", s.theme);
+        if (s.font) r.style.setProperty("--font-sans", s.font);
+        if (s.primary) r.style.setProperty("--primary", s.primary);
+        if (s.primaryDark) r.style.setProperty("--primary-dark", s.primaryDark);
+        if (s.btnText) r.style.setProperty("--btn-text", s.btnText);
+        if (s.bg) r.style.setProperty("--bg", s.bg);
+        if (s.surface) r.style.setProperty("--surface", s.surface);
+        if (s.ink) r.style.setProperty("--ink", s.ink);
+        if (s.fontScale) r.style.setProperty("--font-scale", s.fontScale);
+        if (s.btnRadius !== undefined) r.style.setProperty("--btn-radius", s.btnRadius + "px");
+      } catch (e) {}
+    })();
+  </script>
+>>>>>>> 1a8efa4 (first commit)
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand brand-logo" href="/">
+<<<<<<< HEAD
+      <span class="logo-orb">⚡</span>
+=======
+      <span class="logo-orb" id="brandLogoOrb">{% if request.session.active_logo_svg %}{{ request.session.active_logo_svg|safe }}{% else %}⚡{% endif %}</span>
+>>>>>>> 1a8efa4 (first commit)
+      <span>QuizMaster</span>
+    </a>
+
+    <!-- Менюи пурра дар компютер -->
+    <div class="navlinks">
+<<<<<<< HEAD
+      <a href="/quizzes/ai/generate/">AI Quiz</a>
+      <a href="/games/join/">Join game</a>
+      <a href="/accounts/friends/">👥 Friends</a>
+      <a href="/games/leaderboard/">🏆 Rating</a>
+      {% if user.is_authenticated %}
+        <a href="/accounts/dashboard/">Dashboard</a>
+        <a href="/accounts/profile/" class="nav-profile-link" title="My Profile">
+=======
+      <a href="/quizzes/ai/generate/" data-i18n="nav_ai">AI Quiz</a>
+      <a href="/games/join/" data-i18n="nav_join">Join game</a>
+      <a href="/quizzes/ai/logo-studio/" data-i18n="nav_logo">🎨 Logo Studio</a>
+      <a href="/accounts/friends/" data-i18n="nav_friends">👥 Friends</a>
+      <a href="/games/leaderboard/" data-i18n="nav_rating">🏆 Rating</a>
+      {% if user.is_authenticated %}
+        <a href="/accounts/dashboard/" data-i18n="nav_dashboard">Dashboard</a>
+        <a href="/accounts/profile/" class="nav-profile-link" title="My Profile" data-i18n-title="nav_profile">
+>>>>>>> 1a8efa4 (first commit)
+          <span class="nav-avatar nav-avatar-fallback">{{ user.username|slice:":1"|upper }}</span>
+          <span>{{ user.first_name|default:user.username }}</span>
+        </a>
+        <form method="post" action="/accounts/logout/">
+          {% csrf_token %}
+<<<<<<< HEAD
+          <button class="linkbtn" type="submit">Logout</button>
+        </form>
+      {% else %}
+        <a href="/accounts/login/">Login</a>
+        <a class="pill" href="/accounts/signup/">Sign up</a>
+=======
+          <button class="linkbtn" type="submit" data-i18n="logout">Logout</button>
+        </form>
+      {% else %}
+        <a href="/accounts/login/" data-i18n="login">Login</a>
+        <a class="pill" href="/accounts/signup/" data-i18n="signup">Sign up</a>
+>>>>>>> 1a8efa4 (first commit)
+      {% endif %}
+    </div>
+
+    <!-- Дар телефон: берун фақат Friends, Profile (аватар), Logout + 3 хат -->
+    <div class="nav-mobile-bar">
+      {% if user.is_authenticated %}
+<<<<<<< HEAD
+        <a class="mob-chip" href="/accounts/friends/">👥 Friends</a>
+        <a class="mob-avatar-link" href="/accounts/profile/" title="My Profile" aria-label="My Profile">
+=======
+        <a class="mob-chip" href="/accounts/friends/" data-i18n="mob_friends">👥 Friends</a>
+        <a class="mob-avatar-link" href="/accounts/profile/" title="My Profile" aria-label="My Profile" data-i18n-title="nav_profile">
+>>>>>>> 1a8efa4 (first commit)
+          <span class="nav-avatar nav-avatar-fallback">{{ user.username|slice:":1"|upper }}</span>
+        </a>
+        <form method="post" action="/accounts/logout/">
+          {% csrf_token %}
+<<<<<<< HEAD
+          <button class="mob-chip mob-logout" type="submit">Logout</button>
+        </form>
+      {% else %}
+        <a class="mob-chip" href="/accounts/login/">Login</a>
+        <a class="mob-chip pill" href="/accounts/signup/">Sign up</a>
+=======
+          <button class="mob-chip mob-logout" type="submit" data-i18n="logout">Logout</button>
+        </form>
+      {% else %}
+        <a class="mob-chip" href="/accounts/login/" data-i18n="mob_login">Login</a>
+        <a class="mob-chip pill" href="/accounts/signup/" data-i18n="signup">Sign up</a>
+>>>>>>> 1a8efa4 (first commit)
+      {% endif %}
+
+      <button
+        type="button"
+        class="burger-btn"
+        id="burgerBtn"
+        aria-label="Меню"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Менюи кушодашавандаи 3-хата (танҳо дар телефон) -->
+  <div class="mobile-drawer" id="mobileDrawer">
+<<<<<<< HEAD
+    <a href="/">🏠 Асосӣ</a>
+    <a href="/quizzes/create/">＋ Сохтани Quiz</a>
+    <a href="/quizzes/ai/generate/">✨ AI Quiz</a>
+    <a href="/games/join/">🎮 Join game</a>
+    <a href="/games/leaderboard/">🏆 Rating</a>
+    {% if user.is_authenticated %}
+      <a href="/accounts/dashboard/">📊 Dashboard</a>
+      <a href="/accounts/friends/">👥 Friends</a>
+      <a href="/accounts/profile/">👤 Profile</a>
+      <form method="post" action="/accounts/logout/">
+        {% csrf_token %}
+        <button class="drawer-logout" type="submit">Logout</button>
+      </form>
+    {% else %}
+      <a href="/accounts/login/">Login</a>
+      <a href="/accounts/signup/">Sign up</a>
+=======
+    <a href="/" data-i18n="drawer_home">🏠 Home</a>
+    <a href="/quizzes/create/" data-i18n="drawer_create">＋ Create Quiz</a>
+    <a href="/quizzes/ai/generate/" data-i18n="drawer_ai">✨ AI Quiz</a>
+    <a href="/quizzes/ai/logo-studio/" data-i18n="drawer_logo">🎨 Logo Studio</a>
+    <a href="/games/join/" data-i18n="drawer_join">🎮 Join game</a>
+    <a href="/games/leaderboard/" data-i18n="drawer_rating">🏆 Rating</a>
+    {% if user.is_authenticated %}
+      <a href="/accounts/dashboard/" data-i18n="drawer_dashboard">📊 Dashboard</a>
+      <a href="/accounts/friends/" data-i18n="drawer_friends">👥 Friends</a>
+      <a href="/accounts/profile/" data-i18n="drawer_profile">👤 Profile</a>
+      <form method="post" action="/accounts/logout/">
+        {% csrf_token %}
+        <button class="drawer-logout" type="submit" data-i18n="logout">Logout</button>
+      </form>
+    {% else %}
+      <a href="/accounts/login/" data-i18n="login">Login</a>
+      <a href="/accounts/signup/" data-i18n="signup">Sign up</a>
+>>>>>>> 1a8efa4 (first commit)
+    {% endif %}
+  </div>
+
+  <main class="wrap">
+    {% if messages %}
+      {% for m in messages %}
+        <div class="notice">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+<<<<<<< HEAD
+  <footer>QuizMaster · Learn, play, compete</footer>
+
+  <script>
+    (function () {
+      const btn = document.getElementById("burgerBtn");
+      const drawer = document.getElementById("mobileDrawer");
+      if (!btn || !drawer) return;
+
+      btn.addEventListener("click", function () {
+        const open = drawer.classList.toggle("is-open");
+        btn.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+      });
+
+      drawer.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+          drawer.classList.remove("is-open");
+          btn.classList.remove("is-open");
+          btn.setAttribute("aria-expanded", "false");
+        });
+      });
+=======
+  <footer data-i18n="footer">QuizMaster · Learn, play, compete</footer>
+
+  <!-- Тугма ва панели настройка -->
+  <button type="button" class="settings-fab" id="openSettings" title="Танзимоти сайт" aria-label="Танзимоти сайт" data-i18n-title="settings_title">⚙️</button>
+  <div class="settings-backdrop" id="settingsBackdrop"></div>
+
+  <aside class="settings-panel" id="settingsPanel" aria-label="Танзимоти сайт">
+    <div class="settings-head">
+      <h3 data-i18n="settings_title">🎨 Настройка</h3>
+      <button type="button" class="settings-close" id="closeSettings" aria-label="Пӯшидан">✕</button>
+    </div>
+
+    <div class="setting-group">
+      <label data-i18n="lang_label">Забон / Язык / Language</label>
+      <div class="setting-row lang-row">
+        <button type="button" class="lang-btn" data-set-lang="tg">🇹🇯 Тоҷикӣ</button>
+        <button type="button" class="lang-btn" data-set-lang="ru">🇷🇺 Русский</button>
+        <button type="button" class="lang-btn" data-set-lang="en">🇬🇧 English</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label data-i18n="theme_label">Режим</label>
+      <div class="setting-row">
+        <button type="button" class="mode-btn" data-set-theme="light" data-i18n="theme_light">☀️ Сафед</button>
+        <button type="button" class="mode-btn" data-set-theme="dark" data-i18n="theme_dark">🌙 Торик</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label data-i18n="fonts_label">5 шрифти беҳтарин</label>
+      <div class="font-pills">
+        <button type="button" class="font-pill" data-font="'Manrope', 'Inter', sans-serif" style="font-family:'Manrope',sans-serif">Manrope</button>
+        <button type="button" class="font-pill" data-font="'Inter', sans-serif" style="font-family:'Inter',sans-serif">Inter</button>
+        <button type="button" class="font-pill" data-font="'Rubik', sans-serif" style="font-family:'Rubik',sans-serif">Rubik</button>
+        <button type="button" class="font-pill" data-font="'Plus Jakarta Sans', sans-serif" style="font-family:'Plus Jakarta Sans',sans-serif">Jakarta</button>
+        <button type="button" class="font-pill" data-font="'JetBrains Mono', monospace" style="font-family:'JetBrains Mono',monospace">JetBrains Mono</button>
+      </div>
+      <div class="custom-font-row">
+        <input type="text" id="customFontInput" placeholder="Шрифти дилхоҳ (мас. Georgia, Tahoma)" data-i18n-placeholder="custom_font_ph">
+        <button type="button" class="mode-btn" id="applyCustomFont" data-i18n="apply">Мол</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label data-i18n="presets_label">Рангҳои тайёр</label>
+      <div class="preset-swatches">
+        <button type="button" class="swatch" style="background:#6546f5" data-primary="#6546f5" data-dark="#4c2bd6" title="Бунафш"></button>
+        <button type="button" class="swatch" style="background:#2563eb" data-primary="#2563eb" data-dark="#1d4ed8" title="Кабуд"></button>
+        <button type="button" class="swatch" style="background:#10b981" data-primary="#10b981" data-dark="#059669" title="Сабз"></button>
+        <button type="button" class="swatch" style="background:#e11d48" data-primary="#e11d48" data-dark="#be123c" title="Сурх"></button>
+        <button type="button" class="swatch" style="background:#f97316" data-primary="#f97316" data-dark="#c2410c" title="Норинҷӣ"></button>
+        <button type="button" class="swatch" style="background:#ec4899" data-primary="#ec4899" data-dark="#db2777" title="Гулобӣ"></button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label data-i18n="custom_colors_label">Рангҳои дилхоҳ</label>
+      <div class="color-row">
+        <span data-i18n="color_btn">Ранги тугма</span>
+        <div class="color-controls">
+          <input type="text" class="color-hex" data-hex-for="pickPrimary" maxlength="7" value="#6546f5" aria-label="HEX ранги тугма">
+          <input type="color" id="pickPrimary" value="#6546f5">
+        </div>
+      </div>
+      <div class="color-row">
+        <span data-i18n="color_btn_text">Ранги тексти тугма</span>
+        <div class="color-controls">
+          <input type="text" class="color-hex" data-hex-for="pickBtnText" maxlength="7" value="#ffffff" aria-label="HEX ранги тексти тугма">
+          <input type="color" id="pickBtnText" value="#ffffff">
+        </div>
+      </div>
+      <div class="color-row">
+        <span data-i18n="color_bg">Ранги фон</span>
+        <div class="color-controls">
+          <input type="text" class="color-hex" data-hex-for="pickBg" maxlength="7" value="#f5f7ff" aria-label="HEX ранги фон">
+          <input type="color" id="pickBg" value="#f5f7ff">
+        </div>
+      </div>
+      <div class="color-row">
+        <span data-i18n="color_surface">Ранги карточка</span>
+        <div class="color-controls">
+          <input type="text" class="color-hex" data-hex-for="pickSurface" maxlength="7" value="#ffffff" aria-label="HEX ранги карточка">
+          <input type="color" id="pickSurface" value="#ffffff">
+        </div>
+      </div>
+      <div class="color-row">
+        <span data-i18n="color_ink">Ранги матни асосӣ</span>
+        <div class="color-controls">
+          <input type="text" class="color-hex" data-hex-for="pickInk" maxlength="7" value="#171a35" aria-label="HEX ранги матни асосӣ">
+          <input type="color" id="pickInk" value="#171a35">
+        </div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label><span data-i18n="font_size">Андозаи шрифт</span> <span id="valFont">100%</span></label>
+      <input type="range" id="rangeFont" min="0.85" max="1.2" step="0.05" value="1">
+    </div>
+
+    <div class="setting-group">
+      <label><span data-i18n="btn_radius">Кунҷи тугма</span> <span id="valRadius">14px</span></label>
+      <input type="range" id="rangeRadius" min="0" max="28" step="2" value="14">
+    </div>
+
+    <div class="setting-group">
+      <label class="setting-toggle">
+        <span data-i18n="no_anim">Хомӯш кардани аниматсия</span>
+        <input type="checkbox" id="toggleAnimations">
+      </label>
+    </div>
+
+    <button type="button" class="settings-reset" id="resetSettings" data-i18n="reset">↺ Барқарор кардани ҳолати аввал</button>
+  </aside>
+
+  <!-- Gemini AI Button & Chat Panel -->
+  <button type="button" class="ai-fab" id="openAiChat" title="Gemini AI" aria-label="Gemini AI">🤖</button>
+  <section class="ai-panel" id="aiPanel" aria-label="Gemini AI Assistant">
+    <div class="ai-head">
+      <h4>✨ Gemini AI Assistant</h4>
+      <button type="button" class="ai-close" id="closeAiChat" aria-label="Пӯшидан">✕</button>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-msg assistant" id="aiWelcomeMsg">
+        Салом! Ман метавонам ба саволҳоят, лоиҳаи QuizMaster ва омори аккаунтат (бозиҳо, ғалабаҳо, XP) ҷавоб диҳам.
+      </div>
+    </div>
+    <form class="ai-form" id="aiForm">
+      <input type="text" id="aiInput" placeholder="Савол навис..." autocomplete="off" required>
+      <button type="submit" id="aiSend">➤</button>
+    </form>
+  </section>
+
+  <script>
+    (function () {
+      const I18N = {
+        tg: {
+          nav_ai: "AI Quiz",
+          nav_logo: "🎨 Logo Studio",
+          nav_join: "Ворид шудан ба бозӣ",
+          nav_friends: "👥 Дӯстон",
+          nav_rating: "🏆 Рейтинг",
+          nav_dashboard: "Dashboard",
+          nav_profile: "Профили ман",
+          login: "Воридшавӣ",
+          mob_login: "Ворид",
+          signup: "Сабти ном",
+          logout: "Баромад",
+          mob_friends: "👥 Дӯстон",
+          drawer_home: "🏠 Асосӣ",
+          drawer_create: "＋ Сохтани Quiz",
+          drawer_ai: "✨ AI Quiz",
+          drawer_logo: "🎨 Logo Studio",
+          drawer_join: "🎮 Ворид шудан ба бозӣ",
+          drawer_rating: "🏆 Рейтинг",
+          drawer_dashboard: "📊 Dashboard",
+          drawer_friends: "👥 Дӯстон",
+          drawer_profile: "👤 Профил",
+          footer: "QuizMaster · Омӯз, бозӣ кун, рақобат кун",
+          settings_title: "🎨 Настройка",
+          lang_label: "Забон / Язык / Language",
+          theme_label: "Режим",
+          theme_light: "☀️ Сафед",
+          theme_dark: "🌙 Торик",
+          fonts_label: "5 шрифти беҳтарин",
+          custom_font_ph: "Шрифти дилхоҳ (мас. Georgia, Tahoma)",
+          apply: "Мол",
+          presets_label: "Рангҳои тайёр",
+          custom_colors_label: "Рангҳои дилхоҳ",
+          color_btn: "Ранги тугма",
+          color_btn_text: "Ранги тексти тугма",
+          color_bg: "Ранги фон",
+          color_surface: "Ранги карточка",
+          color_ink: "Ранги матни асосӣ",
+          font_size: "Андозаи шрифт",
+          btn_radius: "Кунҷи тугма",
+          no_anim: "Хомӯш кардани аниматсия",
+          reset: "↺ Барқарор кардани ҳолати аввал",
+        },
+        ru: {
+          nav_ai: "AI Квиз",
+          nav_logo: "🎨 Logo Studio",
+          nav_join: "Войти в игру",
+          nav_friends: "👥 Друзья",
+          nav_rating: "🏆 Рейтинг",
+          nav_dashboard: "Дашборд",
+          nav_profile: "Мой профиль",
+          login: "Войти",
+          mob_login: "Вход",
+          signup: "Регистрация",
+          logout: "Выйти",
+          mob_friends: "👥 Друзья",
+          drawer_home: "🏠 Главная",
+          drawer_create: "＋ Создать Квиз",
+          drawer_ai: "✨ AI Квиз",
+          drawer_logo: "🎨 Logo Studio",
+          drawer_join: "🎮 Войти в игру",
+          drawer_rating: "🏆 Рейтинг",
+          drawer_dashboard: "📊 Дашборд",
+          drawer_friends: "👥 Друзья",
+          drawer_profile: "👤 Профиль",
+          footer: "QuizMaster · Учись, играй, соревнуйся",
+          settings_title: "🎨 Настройки",
+          lang_label: "Язык / Забон / Language",
+          theme_label: "Режим",
+          theme_light: "☀️ Светлый",
+          theme_dark: "🌙 Тёмный",
+          fonts_label: "5 лучших шрифтов",
+          custom_font_ph: "Свой шрифт (напр. Georgia, Tahoma)",
+          apply: "Ок",
+          presets_label: "Готовые цвета",
+          custom_colors_label: "Свои цвета",
+          color_btn: "Цвет кнопок",
+          color_btn_text: "Цвет текста кнопок",
+          color_bg: "Цвет фона",
+          color_surface: "Цвет карточек",
+          color_ink: "Цвет основного текста",
+          font_size: "Размер шрифта",
+          btn_radius: "Скругление кнопок",
+          no_anim: "Отключить анимации",
+          reset: "↺ Сбросить настройки",
+        },
+        en: {
+          nav_ai: "AI Quiz",
+          nav_logo: "🎨 Logo Studio",
+          nav_join: "Join game",
+          nav_friends: "👥 Friends",
+          nav_rating: "🏆 Rating",
+          nav_dashboard: "Dashboard",
+          nav_profile: "My Profile",
+          login: "Login",
+          mob_login: "Login",
+          signup: "Sign up",
+          logout: "Logout",
+          mob_friends: "👥 Friends",
+          drawer_home: "🏠 Home",
+          drawer_create: "＋ Create Quiz",
+          drawer_ai: "✨ AI Quiz",
+          drawer_logo: "🎨 Logo Studio",
+          drawer_join: "🎮 Join game",
+          drawer_rating: "🏆 Rating",
+          drawer_dashboard: "📊 Dashboard",
+          drawer_friends: "👥 Friends",
+          drawer_profile: "👤 Profile",
+          footer: "QuizMaster · Learn, play, compete",
+          settings_title: "🎨 Settings",
+          lang_label: "Language / Забон / Язык",
+          theme_label: "Theme",
+          theme_light: "☀️ Light",
+          theme_dark: "🌙 Dark",
+          fonts_label: "5 best fonts",
+          custom_font_ph: "Custom font (e.g. Georgia, Tahoma)",
+          apply: "Apply",
+          presets_label: "Color presets",
+          custom_colors_label: "Custom colors",
+          color_btn: "Button color",
+          color_btn_text: "Button text color",
+          color_bg: "Background color",
+          color_surface: "Card color",
+          color_ink: "Main text color",
+          font_size: "Font size",
+          btn_radius: "Button radius",
+          no_anim: "Disable animations",
+          reset: "↺ Reset to default",
+        }
+      };
+
+      const btn = document.getElementById("burgerBtn");
+      const drawer = document.getElementById("mobileDrawer");
+      if (btn && drawer) {
+        btn.addEventListener("click", function () {
+          const open = drawer.classList.toggle("is-open");
+          btn.classList.toggle("is-open", open);
+          btn.setAttribute("aria-expanded", String(open));
+        });
+
+        drawer.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            drawer.classList.remove("is-open");
+            btn.classList.remove("is-open");
+            btn.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
+
+      const STORAGE_KEY = "qm_ui_settings_v3";
+      const defaults = {
+        lang: "tg",
+        theme: "light",
+        font: "'Manrope', 'Inter', sans-serif",
+        primary: "#6546f5",
+        primaryDark: "#4c2bd6",
+        btnText: "#ffffff",
+        bg: "",
+        surface: "",
+        ink: "",
+        fontScale: "1",
+        btnRadius: "14",
+        noAnim: false,
+      };
+
+      const panel = document.getElementById("settingsPanel");
+      const backdrop = document.getElementById("settingsBackdrop");
+      const root = document.documentElement;
+
+      function loadSettings() {
+        try { return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
+        catch { return { ...defaults }; }
+      }
+      function saveSettings(s) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+      }
+      function darkenHex(hex, amount = 28) {
+        const clean = hex.replace("#", "");
+        const num = parseInt(clean, 16);
+        const r = Math.max(0, (num >> 16) - amount);
+        const g = Math.max(0, ((num >> 8) & 0x00FF) - amount);
+        const b = Math.max(0, (num & 0x0000FF) - amount);
+        return "#" + (r << 16 | g << 8 | b).toString(16).padStart(6, "0");
+      }
+
+      function applyLanguage(lang) {
+        const safeLang = I18N[lang] ? lang : "tg";
+        const dict = I18N[safeLang];
+        root.setAttribute("lang", safeLang);
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+          const key = el.dataset.i18n;
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+          const key = el.dataset.i18nPlaceholder;
+          if (dict[key]) el.setAttribute("placeholder", dict[key]);
+        });
+        document.querySelectorAll("[data-i18n-title]").forEach(el => {
+          const key = el.dataset.i18nTitle;
+          if (dict[key]) el.setAttribute("title", dict[key]);
+        });
+        document.querySelectorAll("[data-set-lang]").forEach(b => {
+          b.classList.toggle("is-active", b.dataset.setLang === safeLang);
+        });
+        window.dispatchEvent(new CustomEvent("qm:langchange", { detail: { lang: safeLang, dict } }));
+      }
+
+      function applySettings(s) {
+        applyLanguage(s.lang);
+        root.setAttribute("data-theme", s.theme);
+        root.style.setProperty("--font-sans", s.font);
+        root.style.setProperty("--primary", s.primary);
+        root.style.setProperty("--primary-dark", s.primaryDark || darkenHex(s.primary));
+        root.style.setProperty("--btn-text", s.btnText || "#ffffff");
+        root.style.setProperty("--font-scale", s.fontScale);
+        root.style.setProperty("--btn-radius", s.btnRadius + "px");
+
+        if (s.bg) {
+          root.style.setProperty("--bg", s.bg);
+          document.body.style.background = s.bg;
+        } else {
+          root.style.removeProperty("--bg");
+          document.body.style.background = "";
+        }
+        if (s.surface) root.style.setProperty("--surface", s.surface); else root.style.removeProperty("--surface");
+        if (s.ink) root.style.setProperty("--ink", s.ink); else root.style.removeProperty("--ink");
+
+        document.body.classList.toggle("no-animations", Boolean(s.noAnim));
+
+        document.querySelectorAll("[data-set-theme]").forEach(b => {
+          b.classList.toggle("is-active", b.dataset.setTheme === s.theme);
+        });
+        document.querySelectorAll("[data-font]").forEach(b => {
+          b.classList.toggle("is-active", b.dataset.font === s.font);
+        });
+
+        document.getElementById("pickPrimary").value = s.primary;
+        document.getElementById("pickBtnText").value = s.btnText || "#ffffff";
+        document.getElementById("pickBg").value = s.bg || (s.theme === "dark" ? "#0f1120" : "#f5f7ff");
+        document.getElementById("pickSurface").value = s.surface || (s.theme === "dark" ? "#181b30" : "#ffffff");
+        document.getElementById("pickInk").value = s.ink || (s.theme === "dark" ? "#f1f3ff" : "#171a35");
+
+        document.querySelectorAll("[data-hex-for]").forEach(hexInput => {
+          const picker = document.getElementById(hexInput.dataset.hexFor);
+          if (picker) hexInput.value = picker.value.toUpperCase();
+        });
+
+        document.getElementById("rangeFont").value = s.fontScale;
+        document.getElementById("valFont").textContent = Math.round(Number(s.fontScale) * 100) + "%";
+        document.getElementById("rangeRadius").value = s.btnRadius;
+        document.getElementById("valRadius").textContent = s.btnRadius + "px";
+        document.getElementById("toggleAnimations").checked = Boolean(s.noAnim);
+      }
+
+      let state = loadSettings();
+      applySettings(state);
+
+      function namespaceSvgForNav(svg) {
+        const clean = svg
+          .replace(/\s(width|height)="[^"]*"/gi, "")
+          .replace(/<svg\b/i, '<svg width="52" height="52" preserveAspectRatio="xMidYMid meet"');
+        try {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(clean, "image/svg+xml");
+          const svgEl = doc.querySelector("svg");
+          if (!svgEl) return clean;
+          const map = new Map();
+          doc.querySelectorAll("[id]").forEach((el) => {
+            const oldId = el.getAttribute("id");
+            const nextId = `nav_${oldId}`;
+            map.set(oldId, nextId);
+            el.setAttribute("id", nextId);
+          });
+          doc.querySelectorAll("*").forEach((el) => {
+            ["fill", "stroke", "filter", "clip-path", "mask"].forEach((attr) => {
+              const val = el.getAttribute(attr);
+              if (val && val.includes("url(#")) {
+                el.setAttribute(attr, val.replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${map.get(id) || `nav_${id}`})`));
+              }
+            });
+            ["href", "xlink:href"].forEach((attr) => {
+              const val = el.getAttribute(attr);
+              if (val && val.startsWith("#")) {
+                const id = val.slice(1);
+                el.setAttribute(attr, `#${map.get(id) || `nav_${id}`}`);
+              }
+            });
+          });
+          return new XMLSerializer().serializeToString(svgEl);
+        } catch (e) {
+          return clean;
+        }
+      }
+
+      try {
+        const savedLogo = localStorage.getItem("qm_custom_logo_svg");
+        const orb = document.getElementById("brandLogoOrb");
+        if (orb) {
+          if (savedLogo) {
+            orb.classList.add("has-custom-logo");
+            orb.innerHTML = namespaceSvgForNav(savedLogo);
+          } else if (orb.querySelector("svg")) {
+            orb.classList.add("has-custom-logo");
+            orb.innerHTML = namespaceSvgForNav(orb.innerHTML);
+          }
+        }
+      } catch (e) {}
+
+      function openPanel() {
+        panel.classList.add("is-open");
+        backdrop.classList.add("is-open");
+      }
+      function closePanel() {
+        panel.classList.remove("is-open");
+        backdrop.classList.remove("is-open");
+      }
+
+      document.getElementById("openSettings").addEventListener("click", openPanel);
+      document.getElementById("closeSettings").addEventListener("click", closePanel);
+      backdrop.addEventListener("click", closePanel);
+
+      document.querySelectorAll("[data-set-lang]").forEach(b => {
+        b.addEventListener("click", () => {
+          state.lang = b.dataset.setLang;
+          saveSettings(state);
+          applySettings(state);
+        });
+      });
+
+      document.querySelectorAll("[data-set-theme]").forEach(b => {
+        b.addEventListener("click", () => {
+          state.theme = b.dataset.setTheme;
+          state.bg = ""; state.surface = ""; state.ink = "";
+          saveSettings(state); applySettings(state);
+        });
+      });
+
+      document.querySelectorAll("[data-font]").forEach(b => {
+        b.addEventListener("click", () => {
+          state.font = b.dataset.font;
+          saveSettings(state); applySettings(state);
+        });
+      });
+
+      document.getElementById("applyCustomFont").addEventListener("click", () => {
+        const val = document.getElementById("customFontInput").value.trim();
+        if (!val) return;
+        state.font = val.includes(",") ? val : `'${val}', sans-serif`;
+        saveSettings(state); applySettings(state);
+      });
+
+      document.querySelectorAll(".swatch").forEach(sw => {
+        sw.addEventListener("click", () => {
+          state.primary = sw.dataset.primary;
+          state.primaryDark = sw.dataset.dark;
+          saveSettings(state); applySettings(state);
+        });
+      });
+
+      const bindColor = (id, key, extra) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const handler = e => {
+          const val = e.target.value;
+          state[key] = val;
+          if (extra) extra(val);
+          saveSettings(state); applySettings(state);
+        };
+        el.addEventListener("input", handler);
+        el.addEventListener("change", handler);
+      };
+      bindColor("pickPrimary", "primary", v => { state.primaryDark = darkenHex(v); });
+      bindColor("pickBtnText", "btnText");
+      bindColor("pickBg", "bg");
+      bindColor("pickSurface", "surface");
+      bindColor("pickInk", "ink");
+
+      document.querySelectorAll("[data-hex-for]").forEach(hexInput => {
+        const picker = document.getElementById(hexInput.dataset.hexFor);
+        if (!picker) return;
+        const syncHex = () => {
+          const v = hexInput.value.trim();
+          const normalized = /^#[0-9a-fA-F]{6}$/.test(v) ? v : (/^[0-9a-fA-F]{6}$/.test(v) ? "#" + v : null);
+          if (!normalized) return;
+          picker.value = normalized;
+          picker.dispatchEvent(new Event("input"));
+        };
+        hexInput.addEventListener("input", syncHex);
+        hexInput.addEventListener("change", syncHex);
+      });
+
+      document.getElementById("rangeFont").addEventListener("input", e => {
+        state.fontScale = e.target.value; saveSettings(state); applySettings(state);
+      });
+      document.getElementById("rangeRadius").addEventListener("input", e => {
+        state.btnRadius = e.target.value; saveSettings(state); applySettings(state);
+      });
+      document.getElementById("toggleAnimations").addEventListener("change", e => {
+        state.noAnim = e.target.checked; saveSettings(state); applySettings(state);
+      });
+      document.getElementById("resetSettings").addEventListener("click", () => {
+        state = { ...defaults };
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById("customFontInput").value = "";
+        applySettings(state);
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const openBtn = document.getElementById("openAiChat");
+      const closeBtn = document.getElementById("closeAiChat");
+      const panel = document.getElementById("aiPanel");
+      const form = document.getElementById("aiForm");
+      const input = document.getElementById("aiInput");
+      const box = document.getElementById("aiMessages");
+      const welcome = document.getElementById("aiWelcomeMsg");
+      if (!openBtn || !panel || !form || !input || !box) return;
+
+      const USER_KEY = "qm_ai_history_{{ request.user.id|default:'guest' }}";
+
+      const AI_I18N = {
+        tg: {
+          welcome: "Салом! Ман метавонам ба саволҳоят, лоиҳаи QuizMaster ва омори аккаунтат (бозиҳо, ғалабаҳо, XP) ҷавоб диҳам.",
+          placeholder: "Савол навис...",
+          authErr: "Барои дидани омори аккаунт ва истифодаи чат аввал ворид шавед (/accounts/login/).",
+          netErr: "Пайвастшавӣ бо сервер қатъ шуд.",
+        },
+        ru: {
+          welcome: "Привет! Я могу ответить на вопросы, рассказать о проекте QuizMaster и твоей статистике аккаунта (игры, победы, XP).",
+          placeholder: "Напиши вопрос...",
+          authErr: "Чтобы смотреть статистику аккаунта и пользоваться чатом, сначала войдите (/accounts/login/).",
+          netErr: "Соединение с сервером прервано.",
+        },
+        en: {
+          welcome: "Hi! I can answer questions, explain QuizMaster, and check your account stats (games, wins, XP).",
+          placeholder: "Ask a question...",
+          authErr: "Please sign in first to view account stats and use the chat (/accounts/login/).",
+          netErr: "Connection to the server was lost.",
+        },
+      };
+
+      function loadHistory() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(USER_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed.slice(-40) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistory(items) {
+        try {
+          localStorage.setItem(USER_KEY, JSON.stringify(items.slice(-40)));
+        } catch (e) {}
+      }
+
+      const history = loadHistory();
+
+      function appendMsg(role, text) {
+        const div = document.createElement("div");
+        div.className = "ai-msg " + role;
+        div.textContent = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderSavedHistory() {
+        if (!history.length) return;
+        if (welcome) welcome.remove();
+        history.forEach((item) => {
+          if (item && item.text) appendMsg(item.role === "assistant" ? "assistant" : "user", item.text);
+        });
+      }
+
+      function applyAiLang(lang) {
+        const dict = AI_I18N[lang] || AI_I18N.tg;
+        if (welcome && history.length === 0) welcome.textContent = dict.welcome;
+        input.setAttribute("placeholder", dict.placeholder);
+      }
+
+      renderSavedHistory();
+      applyAiLang(document.documentElement.getAttribute("lang") || "tg");
+      window.addEventListener("qm:langchange", (e) => {
+        applyAiLang((e.detail && e.detail.lang) || "tg");
+      });
+
+      function getCsrf() {
+        const m = document.cookie.match(/csrftoken=([^;]+)/);
+        return m ? m[1] : "";
+      }
+
+      openBtn.addEventListener("click", () => {
+        panel.classList.toggle("is-open");
+        if (panel.classList.contains("is-open")) {
+          box.scrollTop = box.scrollHeight;
+          input.focus();
+        }
+      });
+      closeBtn.addEventListener("click", () => panel.classList.remove("is-open"));
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+
+        if (welcome && welcome.parentNode) welcome.remove();
+        appendMsg("user", text);
+        history.push({ role: "user", text });
+        saveHistory(history);
+        input.value = "";
+
+        const sendBtn = document.getElementById("aiSend");
+        sendBtn.disabled = true;
+
+        const uiLang = document.documentElement.getAttribute("lang") || "tg";
+        const dict = AI_I18N[uiLang] || AI_I18N.tg;
+
+        try {
+          const res = await fetch("/quizzes/ai/assistant/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrf(),
+            },
+            body: JSON.stringify({ message: text, history: history.slice(-8), ui_lang: uiLang }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401 || res.status === 403) {
+            appendMsg("assistant", dict.authErr);
+          } else if (!res.ok || !data.ok) {
+            appendMsg("assistant", data.error || dict.netErr);
+          } else {
+            appendMsg("assistant", data.reply);
+            history.push({ role: "assistant", text: data.reply });
+            saveHistory(history);
+          }
+        } catch (err) {
+          appendMsg("assistant", dict.netErr);
+        } finally {
+          sendBtn.disabled = false;
+        }
+      });
+>>>>>>> 1a8efa4 (first commit)
+    })();
+  </script>
+</body>
+</html>

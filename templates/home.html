@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}QuizMaster — Play & Learn{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="eyebrow">LEARN • PLAY • WIN</span>
+    <h1>Бозӣ кун. <span>Омӯз.</span><br>Ғолиб шав.</h1>
+    <p>Quiz соз, дӯстҳоятро даъват кун ва дар вақти воқеӣ рақобат намо.</p>
+    <div class="actions">
+      <a class="btn" href="/quizzes/create/">＋ Сохтани Quiz</a>
+      <a class="btn secondary" href="/games/join/">Ворид шудан бо PIN</a>
+    </div>
+  </div>
+  <div class="hero-art">
+    <div class="floating f1">⭐ +950</div>
+    <div class="big-bolt">⚡</div>
+    <div class="floating f2">🏆 #1</div>
+  </div>
+</section>
+
+<section class="sectionhead">
+  <div>
+    <span class="eyebrow">MY QUIZZES</span>
+    <h2>Quiz-ҳои ман</h2>
+  </div>
+  <a href="/quizzes/ai/generate/">Бо AI соз →</a>
+</section>
+
+{% if user.is_authenticated %}
+  <div class="cards">
+    {% for q in quizzes %}
+      <a class="quizcard" href="/quizzes/{{ q.id }}/">
+        {% if q.cover %}
+          <img class="card-cover" src="{{ q.cover.url }}" alt="{{ q.title }}">
+        {% else %}
+          <div class="cardemoji">{% cycle '🧠' '🚀' '⚡' %}</div>
+        {% endif %}
+
+        <h3>{{ q.title }}</h3>
+        <p>{{ q.description|default:"Викторинаи шахсӣ барои санҷиши дониш ва бозии зинда."|truncatechars:80 }}</p>
+
+        <div class="card-footer-tg">
+          <span>{{ q.get_language_display }} · {{ q.questions.count }} савол · {{ q.plays }} бозӣ</span>
+          <small>Аз ҷониби шумо сохта шудааст — барои оғоз пахш кунед.</small>
+        </div>
+      </a>
+    {% empty %}
+      <div class="empty">Шумо ҳанӯз Quiz насохтаед. Аввалин Quiz-ро соз!</div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    Барои дидани Quiz-ҳои сохтаи худ, аввал <a href="/accounts/login/">ворид шавед</a>.
+  </div>
+{% endif %}
+{% endblock %}

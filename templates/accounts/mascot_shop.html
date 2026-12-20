@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Мағозаи Маскот — QuizMaster{% endblock %}
+{% block content %}
+<div class="qm-page">
+  <div class="qm-topbar">
+    <h1>🎭 Мағозаи Маскот</h1>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <span class="notice" style="margin:0; padding:8px 14px;">⚡ {{ request.user.xp }} XP</span>
+      <a class="qm-btn" href="{% url 'profile' %}">👤 Профил</a>
+    </div>
+  </div>
+
+  <div class="profile-header">
+    <div class="mascot-box">
+      {% include "partials/mascot_avatar.html" with equipped=equipped %}
+    </div>
+    <div style="flex:1; min-width:220px;">
+      <h2>Намоиши зиндаи маскот</h2>
+      <p class="muted" style="margin:0;">
+        Ҳайвон: <strong>{{ equipped.animal.name|default:"Fox (асосӣ)" }}</strong> ·
+        Кулоҳ: <strong>{{ equipped.hat.name|default:"Нест" }}</strong> ·
+        Либос: <strong>{{ equipped.outfit.name|default:"Нест" }}</strong> ·
+        Айнак: <strong>{{ equipped.glasses.name|default:"Нест" }}</strong> ·
+        Мӯй: <strong>{{ equipped.hair.name|default:"Нест" }}</strong>
+      </p>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+    <button class="btn secondary shop-filter is-active" type="button" data-cat="all">Ҳама</button>
+    <button class="btn secondary shop-filter" type="button" data-cat="animal">🦊 Ҳайвон</button>
+    <button class="btn secondary shop-filter" type="button" data-cat="hat">🎩 Кулоҳ</button>
+    <button class="btn secondary shop-filter" type="button" data-cat="outfit">👕 Либос</button>
+    <button class="btn secondary shop-filter" type="button" data-cat="glasses">🕶️ Айнак</button>
+    <button class="btn secondary shop-filter" type="button" data-cat="hair">💇 Мӯй</button>
+  </div>
+
+  <div class="cards">
+    {% for item in items %}
+      <div class="quizcard" data-category="{{ item.category }}">
+        <div class="cardemoji">
+          {% if item.category == "animal" %}🦊
+          {% elif item.category == "hat" %}🎩
+          {% elif item.category == "outfit" %}👕
+          {% elif item.category == "glasses" %}🕶️
+          {% else %}💇
+          {% endif %}
+        </div>
+
+        <h3>{{ item.name }}</h3>
+        <p class="muted">
+          {{ item.get_category_display }}
+          {% if item.is_premium %} · ⭐ Премиум{% endif %}
+          · {{ item.xp_price }} XP
+        </p>
+
+        <div class="card-footer-tg" style="gap:8px; padding-top:12px;">
+          {% if item.category == "animal" and equipped.animal_id == item.id or item.category == "hat" and equipped.hat_id == item.id or item.category == "outfit" and equipped.outfit_id == item.id or item.category == "glasses" and equipped.glasses_id == item.id or item.category == "hair" and equipped.hair_id == item.id %}
+            <small>✅ Айни ҳол пӯшида шудааст</small>
+          {% endif %}
+
+          {% if item.id in owned_ids or item.xp_price == 0 %}
+            <form method="post" style="display:flex; gap:8px; flex-wrap:wrap;">
+              {% csrf_token %}
+              <input type="hidden" name="item_id" value="{{ item.id }}">
+              <button class="btn" type="submit" name="action" value="equip">Пӯшидан</button>
+              {% if item.category != "animal" %}
+                <button class="btn secondary" type="submit" name="action" value="unequip">Гирифтан</button>
+              {% endif %}
+            </form>
+          {% else %}
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="item_id" value="{{ item.id }}">
+              <button class="btn" type="submit" name="action" value="buy" {% if request.user.xp < item.xp_price %}disabled{% endif %}>
+                {% if request.user.xp < item.xp_price %}
+                  XP кофӣ нест ({{ item.xp_price }} XP)
+                {% else %}
+                  Хариди бо {{ item.xp_price }} XP
+                {% endif %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty">
+        Ҳоло дар мағоза ҷузъе нест. Аз панели <strong>Admin → Mascot items</strong> ҳайвон, кулоҳ, либос, айнак ва мӯй илова кунед.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  (function () {
+    const buttons = document.querySelectorAll(".shop-filter");
+    const cards = document.querySelectorAll(".cards .quizcard[data-category]");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cat = btn.dataset.cat;
+        buttons.forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        cards.forEach((card) => {
+          card.style.display = (cat === "all" || card.dataset.category === cat) ? "" : "none";
+        });
+      });
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="qm-page">
+  <div class="qm-topbar">
+    <h1>🏆 Рейтинги умумӣ</h1>
+    <a class="qm-btn" href="{% url 'dashboard' %}">📊 Dashboard</a>
+  </div>
+  {% for r in rows %}
+    <div class="lb-row">
+      <strong>#{{ r.rank }}</strong>
+      <span>{{ r.avatar }}</span>
+      <span>{{ r.nickname }}</span>
+      <span class="lb-row-meta">⚡ {{ r.xp }} XP · 🥇 {{ r.wins }} ғалаба · {{ r.score }} хол · PIN {{ r.pin }}</span>
+    </div>
+  {% empty %}
+    <p class="muted">Ҳанӯз бозигаре сабт нашудааст.</p>
+  {% endfor %}
+</div>
+{% endblock %}
