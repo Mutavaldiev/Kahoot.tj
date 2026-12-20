@@ -1,0 +1,124 @@
+{% load static %}
+<!doctype html>
+<html lang="tg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}QuizMaster{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=5">
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand brand-logo" href="/">
+      <span class="logo-orb">⚡</span>
+      <span>QuizMaster</span>
+    </a>
+
+    <!-- Менюи пурра дар компютер -->
+    <div class="navlinks">
+      <a href="/quizzes/ai/generate/">AI Quiz</a>
+      <a href="/games/join/">Join game</a>
+      <a href="/accounts/friends/">👥 Friends</a>
+      <a href="/games/leaderboard/">🏆 Rating</a>
+      {% if user.is_authenticated %}
+        <a href="/accounts/dashboard/">Dashboard</a>
+        <a href="/accounts/profile/" class="nav-profile-link" title="My Profile">
+          <span class="nav-avatar nav-avatar-fallback">{{ user.username|slice:":1"|upper }}</span>
+          <span>{{ user.first_name|default:user.username }}</span>
+        </a>
+        <form method="post" action="/accounts/logout/">
+          {% csrf_token %}
+          <button class="linkbtn" type="submit">Logout</button>
+        </form>
+      {% else %}
+        <a href="/accounts/login/">Login</a>
+        <a class="pill" href="/accounts/signup/">Sign up</a>
+      {% endif %}
+    </div>
+
+    <!-- Дар телефон: берун фақат Friends, Profile (аватар), Logout + 3 хат -->
+    <div class="nav-mobile-bar">
+      {% if user.is_authenticated %}
+        <a class="mob-chip" href="/accounts/friends/">👥 Friends</a>
+        <a class="mob-avatar-link" href="/accounts/profile/" title="My Profile" aria-label="My Profile">
+          <span class="nav-avatar nav-avatar-fallback">{{ user.username|slice:":1"|upper }}</span>
+        </a>
+        <form method="post" action="/accounts/logout/">
+          {% csrf_token %}
+          <button class="mob-chip mob-logout" type="submit">Logout</button>
+        </form>
+      {% else %}
+        <a class="mob-chip" href="/accounts/login/">Login</a>
+        <a class="mob-chip pill" href="/accounts/signup/">Sign up</a>
+      {% endif %}
+
+      <button
+        type="button"
+        class="burger-btn"
+        id="burgerBtn"
+        aria-label="Меню"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Менюи кушодашавандаи 3-хата (танҳо дар телефон) -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="/">🏠 Асосӣ</a>
+    <a href="/quizzes/create/">＋ Сохтани Quiz</a>
+    <a href="/quizzes/ai/generate/">✨ AI Quiz</a>
+    <a href="/games/join/">🎮 Join game</a>
+    <a href="/games/leaderboard/">🏆 Rating</a>
+    {% if user.is_authenticated %}
+      <a href="/accounts/dashboard/">📊 Dashboard</a>
+      <a href="/accounts/friends/">👥 Friends</a>
+      <a href="/accounts/profile/">👤 Profile</a>
+      <form method="post" action="/accounts/logout/">
+        {% csrf_token %}
+        <button class="drawer-logout" type="submit">Logout</button>
+      </form>
+    {% else %}
+      <a href="/accounts/login/">Login</a>
+      <a href="/accounts/signup/">Sign up</a>
+    {% endif %}
+  </div>
+
+  <main class="wrap">
+    {% if messages %}
+      {% for m in messages %}
+        <div class="notice">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>QuizMaster · Learn, play, compete</footer>
+
+  <script>
+    (function () {
+      const btn = document.getElementById("burgerBtn");
+      const drawer = document.getElementById("mobileDrawer");
+      if (!btn || !drawer) return;
+
+      btn.addEventListener("click", function () {
+        const open = drawer.classList.toggle("is-open");
+        btn.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+      });
+
+      drawer.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+          drawer.classList.remove("is-open");
+          btn.classList.remove("is-open");
+          btn.setAttribute("aria-expanded", "false");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

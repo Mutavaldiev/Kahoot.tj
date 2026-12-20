@@ -1,0 +1,12 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("create/", views.create_quiz, name="create_quiz"),
+    path("<int:quiz_id>/", views.detail, name="quiz_detail"),
+    path("<int:quiz_id>/question/", views.add_question, name="add_question"),
+    path("<int:quiz_id>/favorite/", views.favorite, name="favorite"),
+    path("<int:quiz_id>/like/", views.toggle_like, name="toggle_like"),
+    path("ai/generate/", views.ai_generate, name="ai_generate"),
+    path("ai/review/", views.ai_review, name="ai_review"),
+]

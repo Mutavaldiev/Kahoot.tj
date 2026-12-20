@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<div class="formcard"><h1>Аккаунт соз</h1><p class="muted">Ба ҷомеаи QuizMaster ҳамроҳ шав.</p><form method="post">{% csrf_token %}{{form.as_p}}<button class="btn">Register</button></form></div>{% endblock %}

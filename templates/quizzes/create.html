@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<div class="formcard wide"><span class="eyebrow">CREATE MODE</span><h1>Quiz-и нав соз</h1><p>Саволҳоро худат ворид кун. Барои AI Quiz аз меню истифода бар.</p><form method="post">{% csrf_token %}{{form.as_p}}<button class="btn">Сохтан ва иловаи саволҳо →</button></form></div>{% endblock %}

@@ -1,0 +1,38 @@
+<div
+  class="mascot-stage"
+  data-animal="{{ equipped.animal.key|default:'fox' }}"
+  data-hat="{{ equipped.hat.key|default:'none' }}"
+  data-outfit="{{ equipped.outfit.key|default:'none' }}"
+  data-glasses="{{ equipped.glasses.key|default:'none' }}"
+  data-hair="{{ equipped.hair.key|default:'none' }}"
+>
+  <svg viewBox="0 0 180 220" class="mascot-svg" aria-label="Animated Mascot">
+    <g class="m-legs">
+      <rect class="m-leg-l" x="58" y="156" width="22" height="46" rx="11" fill="#2b2d42"/>
+      <rect class="m-leg-r" x="100" y="156" width="22" height="46" rx="11" fill="#2b2d42"/>
+    </g>
+
+    <g class="m-animal-layer">
+      {% if equipped.animal and equipped.animal.svg_part %}
+        {{ equipped.animal.svg_part|safe }}
+      {% else %}
+        <g class="m-body">
+          <rect x="46" y="106" width="88" height="62" rx="28" fill="#ff9f43"/>
+        </g>
+        <g class="m-head">
+          <circle cx="90" cy="70" r="44" fill="#ff9f43"/>
+          <polygon points="52,48 42,14 74,34" fill="#ff9f43"/>
+          <polygon points="128,48 138,14 106,34" fill="#ff9f43"/>
+          <circle cx="74" cy="68" r="6" fill="#171a35"/>
+          <circle cx="106" cy="68" r="6" fill="#171a35"/>
+          <ellipse cx="90" cy="82" rx="10" ry="7" fill="#171a35"/>
+        </g>
+      {% endif %}
+    </g>
+
+    <g class="m-outfit-layer">{{ equipped.outfit.svg_part|safe }}</g>
+    <g class="m-hair-layer">{{ equipped.hair.svg_part|safe }}</g>
+    <g class="m-glasses-layer">{{ equipped.glasses.svg_part|safe }}</g>
+    <g class="m-hat-layer">{{ equipped.hat.svg_part|safe }}</g>
+  </svg>
+</div>
