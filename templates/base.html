@@ -5,9 +5,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}QuizMaster{% endblock %}</title>
-<<<<<<< HEAD
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=5">
-=======
   <link rel="stylesheet" href="{% static 'css/style.css' %}?v=14">
   <style>
     .brand-logo .logo-orb,
@@ -68,30 +65,16 @@
       } catch (e) {}
     })();
   </script>
->>>>>>> 1a8efa4 (first commit)
 </head>
 <body>
   <nav class="nav">
     <a class="brand brand-logo" href="/">
-<<<<<<< HEAD
-      <span class="logo-orb">⚡</span>
-=======
       <span class="logo-orb" id="brandLogoOrb">{% if request.session.active_logo_svg %}{{ request.session.active_logo_svg|safe }}{% else %}⚡{% endif %}</span>
->>>>>>> 1a8efa4 (first commit)
       <span>QuizMaster</span>
     </a>
 
     <!-- Менюи пурра дар компютер -->
     <div class="navlinks">
-<<<<<<< HEAD
-      <a href="/quizzes/ai/generate/">AI Quiz</a>
-      <a href="/games/join/">Join game</a>
-      <a href="/accounts/friends/">👥 Friends</a>
-      <a href="/games/leaderboard/">🏆 Rating</a>
-      {% if user.is_authenticated %}
-        <a href="/accounts/dashboard/">Dashboard</a>
-        <a href="/accounts/profile/" class="nav-profile-link" title="My Profile">
-=======
       <a href="/quizzes/ai/generate/" data-i18n="nav_ai">AI Quiz</a>
       <a href="/games/join/" data-i18n="nav_join">Join game</a>
       <a href="/quizzes/ai/logo-studio/" data-i18n="nav_logo">🎨 Logo Studio</a>
@@ -100,55 +83,33 @@
       {% if user.is_authenticated %}
         <a href="/accounts/dashboard/" data-i18n="nav_dashboard">Dashboard</a>
         <a href="/accounts/profile/" class="nav-profile-link" title="My Profile" data-i18n-title="nav_profile">
->>>>>>> 1a8efa4 (first commit)
           <span class="nav-avatar nav-avatar-fallback">{{ user.username|slice:":1"|upper }}</span>
           <span>{{ user.first_name|default:user.username }}</span>
         </a>
         <form method="post" action="/accounts/logout/">
           {% csrf_token %}
-<<<<<<< HEAD
-          <button class="linkbtn" type="submit">Logout</button>
-        </form>
-      {% else %}
-        <a href="/accounts/login/">Login</a>
-        <a class="pill" href="/accounts/signup/">Sign up</a>
-=======
           <button class="linkbtn" type="submit" data-i18n="logout">Logout</button>
         </form>
       {% else %}
         <a href="/accounts/login/" data-i18n="login">Login</a>
         <a class="pill" href="/accounts/signup/" data-i18n="signup">Sign up</a>
->>>>>>> 1a8efa4 (first commit)
       {% endif %}
     </div>
 
     <!-- Дар телефон: берун фақат Friends, Profile (аватар), Logout + 3 хат -->
     <div class="nav-mobile-bar">
       {% if user.is_authenticated %}
-<<<<<<< HEAD
-        <a class="mob-chip" href="/accounts/friends/">👥 Friends</a>
-        <a class="mob-avatar-link" href="/accounts/profile/" title="My Profile" aria-label="My Profile">
-=======
         <a class="mob-chip" href="/accounts/friends/" data-i18n="mob_friends">👥 Friends</a>
         <a class="mob-avatar-link" href="/accounts/profile/" title="My Profile" aria-label="My Profile" data-i18n-title="nav_profile">
->>>>>>> 1a8efa4 (first commit)
           <span class="nav-avatar nav-avatar-fallback">{{ user.username|slice:":1"|upper }}</span>
         </a>
         <form method="post" action="/accounts/logout/">
           {% csrf_token %}
-<<<<<<< HEAD
-          <button class="mob-chip mob-logout" type="submit">Logout</button>
-        </form>
-      {% else %}
-        <a class="mob-chip" href="/accounts/login/">Login</a>
-        <a class="mob-chip pill" href="/accounts/signup/">Sign up</a>
-=======
           <button class="mob-chip mob-logout" type="submit" data-i18n="logout">Logout</button>
         </form>
       {% else %}
         <a class="mob-chip" href="/accounts/login/" data-i18n="mob_login">Login</a>
         <a class="mob-chip pill" href="/accounts/signup/" data-i18n="signup">Sign up</a>
->>>>>>> 1a8efa4 (first commit)
       {% endif %}
 
       <button
@@ -168,24 +129,6 @@
 
   <!-- Менюи кушодашавандаи 3-хата (танҳо дар телефон) -->
   <div class="mobile-drawer" id="mobileDrawer">
-<<<<<<< HEAD
-    <a href="/">🏠 Асосӣ</a>
-    <a href="/quizzes/create/">＋ Сохтани Quiz</a>
-    <a href="/quizzes/ai/generate/">✨ AI Quiz</a>
-    <a href="/games/join/">🎮 Join game</a>
-    <a href="/games/leaderboard/">🏆 Rating</a>
-    {% if user.is_authenticated %}
-      <a href="/accounts/dashboard/">📊 Dashboard</a>
-      <a href="/accounts/friends/">👥 Friends</a>
-      <a href="/accounts/profile/">👤 Profile</a>
-      <form method="post" action="/accounts/logout/">
-        {% csrf_token %}
-        <button class="drawer-logout" type="submit">Logout</button>
-      </form>
-    {% else %}
-      <a href="/accounts/login/">Login</a>
-      <a href="/accounts/signup/">Sign up</a>
-=======
     <a href="/" data-i18n="drawer_home">🏠 Home</a>
     <a href="/quizzes/create/" data-i18n="drawer_create">＋ Create Quiz</a>
     <a href="/quizzes/ai/generate/" data-i18n="drawer_ai">✨ AI Quiz</a>
@@ -203,7 +146,6 @@
     {% else %}
       <a href="/accounts/login/" data-i18n="login">Login</a>
       <a href="/accounts/signup/" data-i18n="signup">Sign up</a>
->>>>>>> 1a8efa4 (first commit)
     {% endif %}
   </div>
 
@@ -216,29 +158,6 @@
     {% block content %}{% endblock %}
   </main>
 
-<<<<<<< HEAD
-  <footer>QuizMaster · Learn, play, compete</footer>
-
-  <script>
-    (function () {
-      const btn = document.getElementById("burgerBtn");
-      const drawer = document.getElementById("mobileDrawer");
-      if (!btn || !drawer) return;
-
-      btn.addEventListener("click", function () {
-        const open = drawer.classList.toggle("is-open");
-        btn.classList.toggle("is-open", open);
-        btn.setAttribute("aria-expanded", String(open));
-      });
-
-      drawer.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", function () {
-          drawer.classList.remove("is-open");
-          btn.classList.remove("is-open");
-          btn.setAttribute("aria-expanded", "false");
-        });
-      });
-=======
   <footer data-i18n="footer">QuizMaster · Learn, play, compete</footer>
 
   <!-- Тугма ва панели настройка -->
@@ -919,7 +838,6 @@
           sendBtn.disabled = false;
         }
       });
->>>>>>> 1a8efa4 (first commit)
     })();
   </script>
 </body>

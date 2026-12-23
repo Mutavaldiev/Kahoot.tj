@@ -6,14 +6,6 @@
     inset: 0;
     pointer-events: none;
     overflow: hidden;
-<<<<<<< HEAD
-    z-index: 999;
-  }
-  .sticker-float {
-    position: fixed;
-    bottom: 20%;
-    transform: translateX(-50%);
-=======
     z-index: 9999;
   }
   .sticker-float {
@@ -21,17 +13,12 @@
     bottom: 18%;
     left: 50%;
     transform: translate3d(-50%, 0, 0);
->>>>>>> 1a8efa4 (first commit)
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
-<<<<<<< HEAD
-    animation: stickerFly 2.1s ease-out forwards;
-=======
     will-change: transform, opacity;
     animation: stickerFly 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
->>>>>>> 1a8efa4 (first commit)
   }
   .sticker-float .em {
     font-size: 58px;
@@ -46,12 +33,6 @@
     color: #fff;
   }
   @keyframes stickerFly {
-<<<<<<< HEAD
-    0% { opacity: 0; transform: translate(-50%, 24px) scale(0.6); }
-    15% { opacity: 1; transform: translate(-50%, 0) scale(1.12); }
-    80% { opacity: 1; }
-    100% { opacity: 0; transform: translate(-50%, -220px) scale(0.95); }
-=======
     0% {
       opacity: 0;
       transform: translate3d(-50%, 28px, 0) scale(0.6);
@@ -68,7 +49,6 @@
       opacity: 0;
       transform: translate3d(-50%, -240px, 0) scale(0.92);
     }
->>>>>>> 1a8efa4 (first commit)
   }
   .sticker-bar {
     display: flex;
@@ -222,14 +202,10 @@
     el.style.left = (16 + Math.random() * 68) + "%";
     el.innerHTML = `<span class="em">${escapeHtml(st.emoji)}</span><span class="who">${escapeHtml(st.sender)}</span>`;
     stage.appendChild(el);
-<<<<<<< HEAD
-    setTimeout(() => el.remove(), 2200);
-=======
     el.addEventListener("animationend", () => el.remove(), { once: true });
     setTimeout(() => {
       if (el.isConnected) el.remove();
     }, 2500);
->>>>>>> 1a8efa4 (first commit)
   }
   document.querySelectorAll(".sticker-btn").forEach(btn => {
     btn.addEventListener("click", async () => {
@@ -249,12 +225,6 @@
   });
 
   function renderBars(list) {
-<<<<<<< HEAD
-    const maxC = Math.max(1, ...list.map(x => x.count));
-    document.getElementById("bars").innerHTML = list.map((b, i) => {
-      const h = Math.max(10, Math.round((b.count / maxC) * 150));
-      return `<div class="bar-col"><div class="check">${b.is_correct ? "✅" : ""}</div><div class="fill" style="height:${h}px;background:${colors[i % 4]}"></div><b>${b.count}</b><small>${b.text}</small></div>`;
-=======
     const maxC = Math.max(1, ...list.map(x => Number(x.count) || 0));
     document.getElementById("bars").innerHTML = list.map((b, i) => {
       const count = Number(b.count) || 0;
@@ -267,7 +237,6 @@
           <small>${escapeHtml(b.text)}</small>
         </div>
       `;
->>>>>>> 1a8efa4 (first commit)
     }).join("");
   }
   async function sendAnswer(answerId, timeout=false) {

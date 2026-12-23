@@ -1,7 +1,7 @@
 from django.urls import path
 from . import views
+from . import ai_assistant
 from . import logo_studio
-from . import views, ai_assistant
 
 urlpatterns = [
     path("create/", views.create_quiz, name="create_quiz"),
@@ -15,5 +15,4 @@ urlpatterns = [
     path("ai/logo-studio/", logo_studio.logo_studio_page, name="logo_studio"),
     path("ai/logo-studio/generate/", logo_studio.logo_studio_generate, name="logo_studio_generate"),
     path("ai/logo-studio/select/", logo_studio.logo_studio_select, name="logo_studio_select"),
-
 ]

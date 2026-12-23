@@ -28,14 +28,9 @@ AVATAR_CATALOG = [
     {"emoji": "🐉", "key": "dragon", "label": "Аждаҳо", "tier": "vip", "accent": "#7c3aed"},
     {"emoji": "🦉", "key": "owl", "label": "Ҷуғз", "tier": "vip", "accent": "#a16207"},
     {"emoji": "🐧", "key": "penguin", "label": "Пингвин", "tier": "vip", "accent": "#0ea5e9"},
-<<<<<<< HEAD
-=======
-    {"emoji": "🐶", "key": "dog", "label": "Пингвин", "tier": "vip", "accent": "#0ea5e9"},
-    {"emoji": "🐷", "key": "fog", "label": "Пингвин", "tier": "vip", "accent": "#0ea5e9"},
-    {"emoji": "🫏", "key": "donkey", "label": "Пингвин", "tier": "vip", "accent": "#0ea5e9"},
-
-
->>>>>>> 1a8efa4 (first commit)
+    {"emoji": "🐶", "key": "dog", "label": "Саг", "tier": "vip", "accent": "#b45309"},
+    {"emoji": "🐷", "key": "pig", "label": "Хукча", "tier": "vip", "accent": "#f472b6"},
+    {"emoji": "🫏", "key": "donkey", "label": "Хар", "tier": "vip", "accent": "#6b7280"},
 ]
 
 STICKER_CATALOG = [
@@ -53,8 +48,6 @@ STICKER_CATALOG = [
     {"emoji": "🚀", "label": "Парвоз", "category": "vip", "phases": ["lobby", "playing"], "vip": True},
     {"emoji": "💎", "label": "Алмос", "category": "vip", "phases": ["playing"], "vip": True},
     {"emoji": "🤝", "label": "Даста", "category": "social", "phases": ["lobby", "playing"], "vip": False},
-<<<<<<< HEAD
-=======
     {"emoji": "😼", "label": "Газабнок", "category": "social", "phases": ["lobby", "playing"], "vip": True},
     {"emoji": "😹", "label": "Хандаовар", "category": "social", "phases": ["lobby", "playing"], "vip": False},
     {"emoji": "🖕🏻", "label": "Бадбахти", "category": "social", "phases": ["lobby", "playing"], "vip": False},
@@ -67,15 +60,11 @@ STICKER_CATALOG = [
     {"emoji": "👊🏻🫷🏻", "label": "Кашидан", "category": "social", "phases": ["lobby", "playing"], "vip": False},
     {"emoji": "🤝🏻", "label": "Мусови", "category": "social", "phases": ["lobby", "playing"], "vip": False},
     {"emoji": "👏🏻", "label": "Беҳтарин", "category": "social", "phases": ["lobby", "playing"], "vip": False},
->>>>>>> 1a8efa4 (first commit)
 ]
 
 AVATARS = [item["emoji"] for item in AVATAR_CATALOG]
 STICKERS = [item["emoji"] for item in STICKER_CATALOG]
 STICKER_MAP = {item["emoji"]: item for item in STICKER_CATALOG}
-
-
-
 
 
 def _combo_multiplier(streak):
