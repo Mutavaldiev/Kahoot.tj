@@ -2,6 +2,18 @@
 {% block title %}Чат бо {{ partner.username }} — QuizMaster{% endblock %}
 {% block content %}
 <style>
+  .qm-page,
+  .qm-chat-wrap,
+  .qm-chat-sidebar,
+  .qm-chat-panel,
+  .qm-chat-header,
+  .qm-chat-box,
+  .qm-chat-form {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+
   .qm-chat-wrap {
     display: grid;
     grid-template-columns: 290px minmax(0, 1fr);
@@ -48,6 +60,7 @@
     color: inherit;
     transition: background 0.16s ease, transform 0.16s ease;
     border: 1px solid transparent;
+    min-width: 0;
   }
 
   .qm-friend-item:hover {
@@ -87,16 +100,18 @@
     overflow: hidden;
     box-shadow: 0 16px 38px rgba(15, 23, 42, 0.08);
     min-width: 0;
+    width: 100%;
   }
 
   .qm-chat-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     padding: 14px 18px;
     border-bottom: 1px solid rgba(148, 163, 184, 0.18);
     background: linear-gradient(180deg, rgba(99, 102, 241, 0.06), transparent);
+    flex-wrap: wrap;
   }
 
   .qm-chat-partner {
@@ -104,6 +119,7 @@
     align-items: center;
     gap: 12px;
     min-width: 0;
+    flex: 1 1 180px;
   }
 
   .qm-chat-partner-title {
@@ -111,21 +127,29 @@
     font-size: 16px;
     font-weight: 800;
     line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .qm-chat-partner-sub {
     font-size: 12px;
     opacity: 0.7;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .qm-chat-box {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 18px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     max-height: 430px;
+    width: 100%;
     background:
       radial-gradient(circle at top right, rgba(99, 102, 241, 0.06), transparent 45%),
       radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.06), transparent 45%);
@@ -136,6 +160,7 @@
     padding: 10px 14px 8px;
     border-radius: 18px;
     line-height: 1.45;
+    overflow-wrap: anywhere;
     word-break: break-word;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
   }
@@ -169,10 +194,11 @@
     padding: 12px 14px;
     border-top: 1px solid rgba(148, 163, 184, 0.18);
     background: rgba(248, 250, 252, 0.65);
+    width: 100%;
   }
 
   .qm-chat-input {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     border-radius: 999px !important;
     padding: 11px 16px !important;
@@ -186,21 +212,29 @@
   }
 
   .qm-chat-send {
+    flex: 0 0 auto;
     border-radius: 999px !important;
     padding: 11px 20px !important;
     white-space: nowrap;
   }
 
   @media (max-width: 820px) {
+    .qm-page {
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
     .qm-chat-wrap {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
       min-height: auto;
+      width: 100%;
     }
 
     .qm-chat-sidebar {
       padding: 10px;
       border-radius: 16px;
+      width: 100%;
     }
 
     .qm-chat-sidebar-title {
@@ -214,6 +248,7 @@
       max-height: none;
       padding-bottom: 4px;
       gap: 8px;
+      width: 100%;
       -webkit-overflow-scrolling: touch;
     }
 
@@ -222,25 +257,36 @@
       padding: 7px 12px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.12);
+      max-width: 160px;
     }
 
     .qm-friend-handle {
       display: none;
     }
 
+    .qm-chat-header {
+      padding: 12px 14px;
+    }
+
+    .qm-chat-header form .qm-btn {
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
     .qm-chat-panel {
       border-radius: 18px;
-      min-height: calc(100dvh - 230px);
+      min-height: calc(100dvh - 250px);
+      width: 100%;
     }
 
     .qm-chat-box {
-      max-height: calc(100dvh - 340px);
-      min-height: 290px;
-      padding: 14px;
+      max-height: calc(100dvh - 380px);
+      min-height: 260px;
+      padding: 14px 12px;
     }
 
     .qm-msg {
-      max-width: 86%;
+      max-width: 85%;
     }
 
     .qm-chat-form {
@@ -249,7 +295,8 @@
     }
 
     .qm-chat-send {
-      padding: 10px 15px !important;
+      padding: 10px 14px !important;
+      font-size: 13px;
     }
   }
 </style>
@@ -296,12 +343,12 @@
           {% else %}
             <span class="nav-avatar nav-avatar-fallback">{{ partner.username|slice:":1"|upper }}</span>
           {% endif %}
-          <div>
+          <div style="min-width:0;">
             <h2 class="qm-chat-partner-title">{{ partner.first_name|default:partner.username }}</h2>
             <div class="qm-chat-partner-sub">@{{ partner.username }} · Дӯст</div>
           </div>
         </div>
-        <form method="post" action="{% url 'send_duel_challenge' partner.username %}" style="margin:0;">
+        <form method="post" action="{% url 'send_duel_challenge' partner.username %}" style="margin:0; flex-shrink:0;">
           {% csrf_token %}
           <button type="submit" class="qm-btn" style="white-space:nowrap;">⚔️ Duel 1v1</button>
         </form>
