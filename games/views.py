@@ -98,6 +98,43 @@ def _questions(game):
     return list(game.quiz.questions.prefetch_related("answers").order_by("order"))
 
 
+def _get_or_create_host_player(request, game):
+    if not request.user.is_authenticated or request.user != game.host:
+        return None
+    session_key = f"player_id_{game.pin}"
+    player = GamePlayer.objects.filter(id=request.session.get(session_key), game=game).first()
+    if not player:
+        player = GamePlayer.objects.filter(id=request.session.get("player_id"), game=game).first()
+    if not player:
+        player = GamePlayer.objects.filter(game=game, user=request.user).order_by("-id").first()
+    if not player:
+        nickname = (getattr(request.user, "display_name", "") or request.user.username or "Host")[:40]
+        player, _ = GamePlayer.objects.get_or_create(
+            game=game,
+            nickname=nickname,
+            defaults={"user": request.user, "avatar": "👑"},
+        )
+        if not player.user_id:
+            player.user = request.user
+            player.save(update_fields=["user"])
+    request.session[session_key] = player.id
+    request.session["player_id"] = player.id
+    return player
+
+
+def _get_session_player(request, game):
+    session_key = f"player_id_{game.pin}"
+    player = GamePlayer.objects.filter(id=request.session.get(session_key), game=game).first()
+    if not player:
+        player = GamePlayer.objects.filter(id=request.session.get("player_id"), game=game).first()
+    if not player and request.user.is_authenticated:
+        player = GamePlayer.objects.filter(game=game, user=request.user).order_by("-id").first()
+    if player:
+        request.session[session_key] = player.id
+        request.session["player_id"] = player.id
+    return player
+
+
 def _finalize_rewards(game):
     with transaction.atomic():
         g = Game.objects.select_for_update().get(pk=game.pk)
@@ -234,6 +271,7 @@ def host_game(request, quiz_id):
     )
     quiz.plays = F("plays") + 1
     quiz.save(update_fields=["plays"])
+    _get_or_create_host_player(request, game)
     return redirect("game_lobby", pin=game.pin)
 
 
@@ -261,6 +299,7 @@ def join_game(request):
                 if request.user.is_authenticated and not player.user_id:
                     player.user = request.user
                 player.save(update_fields=["avatar", "user"])
+            request.session[f"player_id_{game.pin}"] = player.id
             request.session["player_id"] = player.id
             return redirect("play_game" if game.status == "playing" else "game_lobby", pin=pin)
         error = "PIN ё ном нодуруст аст ё бозӣ тамом шудааст."
@@ -274,7 +313,7 @@ def join_game(request):
 def game_lobby(request, pin):
     game = get_object_or_404(Game, pin=pin)
     is_host = request.user.is_authenticated and request.user == game.host
-    player = GamePlayer.objects.filter(id=request.session.get("player_id"), game=game).first()
+    player = _get_or_create_host_player(request, game) if is_host else _get_session_player(request, game)
     join_url = request.build_absolute_uri(f"/games/join/?pin={game.pin}")
 
     friends = []
@@ -309,6 +348,7 @@ def game_lobby(request, pin):
 @require_POST
 def start_game(request, pin):
     game = get_object_or_404(Game, pin=pin, host=request.user)
+    _get_or_create_host_player(request, game)
     now = timezone.now()
     game.status = "playing"
     game.started_at = now
@@ -333,8 +373,8 @@ def play_game(request, pin):
     game, questions = _sync_clock(game)
 
     is_host = request.user.is_authenticated and request.user == game.host
-    player = GamePlayer.objects.filter(id=request.session.get("player_id"), game=game).first()
-    if not is_host and not player:
+    player = _get_or_create_host_player(request, game) if is_host else _get_session_player(request, game)
+    if not player:
         return redirect(f"/games/join/?pin={game.pin}")
 
     index = min(game.current_question_index, max(len(questions) - 1, 0))
@@ -352,11 +392,7 @@ def play_game(request, pin):
         max(0, int((limit + RESULT_PAUSE_SECONDS) - elapsed)) if in_results else 0
     )
 
-    existing = (
-        GameAnswer.objects.filter(player=player, question=question).first()
-        if (player and question)
-        else None
-    )
+    existing = GameAnswer.objects.filter(player=player, question=question).first() if question else None
     answers = list(question.answers.order_by("order"))[:4] if question else []
     leaderboard = list(game.players.order_by("-score", "joined_at"))
     for p in leaderboard:
@@ -370,7 +406,7 @@ def play_game(request, pin):
             "game": game,
             "is_host": is_host,
             "player": player,
-            "player_combo_active": bool(player and (player.current_streak or 0) >= 3),
+            "player_combo_active": bool((player.current_streak or 0) >= 3),
             "question": question,
             "answers": answers,
             "existing_answer": existing,
@@ -391,10 +427,8 @@ def submit_answer(request, pin):
     game = get_object_or_404(Game, pin=pin, status="playing")
     game, questions = _sync_clock(game)
 
-    if request.user.is_authenticated and request.user == game.host and game.mode != "challenge":
-        return JsonResponse({"ok": False, "observer": True})
-
-    player = GamePlayer.objects.filter(id=request.session.get("player_id"), game=game).first()
+    is_host = request.user.is_authenticated and request.user == game.host
+    player = _get_or_create_host_player(request, game) if is_host else _get_session_player(request, game)
     if not player or not questions:
         return JsonResponse({"error": "forbidden"}, status=403)
 
@@ -471,7 +505,7 @@ def submit_answer(request, pin):
 def send_sticker(request, pin):
     game = get_object_or_404(Game, pin=pin)
     is_host = request.user.is_authenticated and request.user == game.host
-    player = GamePlayer.objects.filter(id=request.session.get("player_id"), game=game).first()
+    player = _get_or_create_host_player(request, game) if is_host else _get_session_player(request, game)
     if not is_host and not player:
         return JsonResponse({"ok": False, "error": "forbidden"}, status=403)
 
@@ -485,9 +519,9 @@ def send_sticker(request, pin):
 
     q_index = int(request.POST.get("question_index", game.current_question_index) or 0)
     sender_label = (
-        f"👑 {request.user.username}"
-        if is_host
-        else f"{player.avatar} {player.nickname}"
+        f"{player.avatar} {player.nickname}"
+        if player
+        else f"👑 {request.user.username}"
     )
 
     sticker = GameSticker.objects.create(
@@ -615,3 +649,5 @@ def global_leaderboard(request):
         })
 
     return render(request, "games/leaderboard.html", {"rows": rows})
+
+
