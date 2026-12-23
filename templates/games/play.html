@@ -1,3 +1,4 @@
+### 6. `templates/games/play.html`
 {% extends "base.html" %}
 {% block content %}
 <style>
@@ -93,8 +94,6 @@
         {% if player_combo_active %}<span class="combo-badge">🔥 x1.5</span>{% endif %}
       </span>
       <span>Хол: <strong id="player-score">{{ player.score }}</strong></span>
-    {% else %}
-      <span>👁 Намоиши админ (бозӣ намекунад)</span>
     {% endif %}
     <span>⏱ <strong id="timer">{{ remaining }}</strong>s</span>
   </div>
@@ -137,12 +136,12 @@
     <h1 class="q-title">{{ question.text }}</h1>
     <div class="answergrid" id="options-grid" style="{% if in_results_phase %}display:none;{% endif %}">
       {% for a in answers %}
-        <button type="button" class="answerbtn c{{ forloop.counter0 }}" data-answer-id="{{ a.id }}" {% if is_host or existing_answer %}disabled{% endif %}>
+        <button type="button" class="answerbtn c{{ forloop.counter0 }}" data-answer-id="{{ a.id }}" {% if existing_answer %}disabled{% endif %}>
           {{ a.text }}
         </button>
       {% endfor %}
     </div>
-    <div id="wait-box" class="wait-card" style="{% if is_host or not existing_answer or in_results_phase %}display:none;{% endif %}">
+    <div id="wait-box" class="wait-card" style="{% if not existing_answer or in_results_phase %}display:none;{% endif %}">
       Ҷавоб сабт шуд. То анҷоми сония интизор шавед...
     </div>
     <div id="results-box" class="results-card" style="{% if not in_results_phase %}display:none;{% endif %}">
@@ -171,7 +170,6 @@
 {% if game.status != "finished" and question %}
 <script>
 (function() {
-  const isHost = {% if is_host %}true{% else %}false{% endif %};
   let locked = {% if existing_answer %}true{% else %}false{% endif %};
   const currentIndex = Number("{{ index }}");
   const colors = ["#e21b3c", "#1368ce", "#d89e00", "#26890c"];
@@ -240,7 +238,7 @@
     }).join("");
   }
   async function sendAnswer(answerId, timeout=false) {
-    if (isHost || locked) return;
+    if (locked) return;
     locked = true;
     document.querySelectorAll(".answerbtn").forEach(b => b.disabled = true);
     const body = new URLSearchParams({ question: "{{ question.id }}" });
@@ -262,11 +260,9 @@
     const resBox = document.getElementById("results-box");
     if (waitBox && resBox && resBox.style.display === "none") waitBox.style.display = "block";
   }
-  if (!isHost) {
-    document.querySelectorAll(".answerbtn").forEach(btn => {
-      btn.addEventListener("click", () => sendAnswer(btn.dataset.answerId, false));
-    });
-  }
+  document.querySelectorAll(".answerbtn").forEach(btn => {
+    btn.addEventListener("click", () => sendAnswer(btn.dataset.answerId, false));
+  });
   async function poll() {
     const res = await fetch(`{% url 'game_state' game.pin %}?after_sticker=${lastStickerId}`, { cache: "no-store" });
     const data = await res.json();
@@ -280,7 +276,7 @@
       data.stickers.forEach(spawnSticker);
     }
     if (data.show_breakdown) {
-      if (!locked && !isHost) await sendAnswer(null, true);
+      if (!locked) await sendAnswer(null, true);
       const grid = document.getElementById("options-grid");
       const waitBox = document.getElementById("wait-box");
       if (grid) grid.style.display = "none";
