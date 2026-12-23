@@ -1,6 +1,86 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="qm-page">
+<style>
+  .friends-page .qm-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .friends-search-form {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .friends-search-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .friends-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .friends-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+  .friends-user a {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 800;
+  }
+  .friends-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .friends-actions .qm-btn,
+  .friends-actions .btn {
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  @media (max-width: 640px) {
+    .friends-search-form {
+      flex-direction: column;
+    }
+    .friends-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .friends-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .friends-actions form {
+      margin: 0;
+      display: flex;
+    }
+    .friends-actions form button,
+    .friends-actions > a {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 6px;
+      font-size: 12px;
+    }
+  }
+</style>
+
+<div class="qm-page friends-page">
   <div class="qm-topbar">
     <h1>👥 Friends</h1>
     <a class="qm-btn" href="/accounts/dashboard/">📊 Dashboard</a>
@@ -9,11 +89,14 @@
   {% if game_invites %}
     <div class="sectionhead" style="margin-top:0"><h2>🎮 Game Invitations</h2></div>
     {% for inv in game_invites %}
-      <div class="lb-row">
-        <strong>🎮</strong>
-        <span>{{ inv.from_user.username }}</span>
-        <span>invited you to <b>{{ inv.game.quiz.title }}</b> (PIN: {{ inv.game.pin }})</span>
-        <a class="qm-btn" href="/games/join/?pin={{ inv.game.pin }}">Join</a>
+      <div class="lb-row friends-row">
+        <div class="friends-user">
+          <strong>🎮</strong>
+          <span><b>{{ inv.from_user.username }}</b> invited you to <b>{{ inv.game.quiz.title }}</b> (PIN: {{ inv.game.pin }})</span>
+        </div>
+        <div class="friends-actions">
+          <a class="qm-btn" href="/games/join/?pin={{ inv.game.pin }}">Join</a>
+        </div>
       </div>
     {% endfor %}
   {% endif %}
@@ -21,37 +104,39 @@
   {% if duels %}
     <div class="sectionhead"><h2>⚔️ Дуэлҳои 1 ба 1</h2></div>
     {% for d in duels %}
-      <div class="lb-row">
-        <strong>⚔️</strong>
-        <span style="flex:1;">
-          <b>{{ d.challenger.username }}</b> vs <b>{{ d.opponent.username }}</b> · {{ d.quiz.title }}
-        </span>
-        {% if d.status == "pending" and d.opponent_id == user.id %}
-          <form method="post" action="{% url 'respond_duel_challenge' d.id 'accept' %}" style="margin:0;">
-            {% csrf_token %}
-            <button type="submit" class="qm-btn">Қабул</button>
-          </form>
-          <form method="post" action="{% url 'respond_duel_challenge' d.id 'decline' %}" style="margin:0;">
-            {% csrf_token %}
-            <button type="submit" class="btn secondary">Рад</button>
-          </form>
-        {% elif d.status == "accepted" and d.game_id %}
-          <form method="post" action="{% url 'respond_duel_challenge' d.id 'enter' %}" style="margin:0;">
-            {% csrf_token %}
-            <button type="submit" class="qm-btn">Ворид шудан</button>
-          </form>
-        {% elif d.status == "completed" and d.winner %}
-          <span class="notice" style="margin:0;">🏆 Ғолиб: @{{ d.winner.username }}</span>
-        {% else %}
-          <span class="muted">{{ d.get_status_display }}</span>
-        {% endif %}
+      <div class="lb-row friends-row">
+        <div class="friends-user">
+          <strong>⚔️</strong>
+          <span><b>{{ d.challenger.username }}</b> vs <b>{{ d.opponent.username }}</b> · {{ d.quiz.title }}</span>
+        </div>
+        <div class="friends-actions">
+          {% if d.status == "pending" and d.opponent_id == user.id %}
+            <form method="post" action="{% url 'respond_duel_challenge' d.id 'accept' %}">
+              {% csrf_token %}
+              <button type="submit" class="qm-btn">Қабул</button>
+            </form>
+            <form method="post" action="{% url 'respond_duel_challenge' d.id 'decline' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn secondary">Рад</button>
+            </form>
+          {% elif d.status == "accepted" and d.game_id %}
+            <form method="post" action="{% url 'respond_duel_challenge' d.id 'enter' %}">
+              {% csrf_token %}
+              <button type="submit" class="qm-btn">Ворид шудан</button>
+            </form>
+          {% elif d.status == "completed" and d.winner %}
+            <span class="notice" style="margin:0;">🏆 Ғолиб: @{{ d.winner.username }}</span>
+          {% else %}
+            <span class="muted">{{ d.get_status_display }}</span>
+          {% endif %}
+        </div>
       </div>
     {% endfor %}
   {% endif %}
 
   <div class="formcard" style="width:100%; margin:18px 0;">
     <h2>Find Users</h2>
-    <form method="get" style="flex-direction:row; gap:10px;">
+    <form method="get" class="friends-search-form">
       <input type="text" name="q" value="{{ q }}" placeholder="Search by username or name...">
       <button type="submit" class="qm-btn">Search</button>
     </form>
@@ -59,27 +144,31 @@
     {% if q %}
       <div style="margin-top:16px;">
         {% for u in search_results %}
-          <div class="lb-row">
-            {% if u.profile.avatar %}
-              <img class="nav-avatar" src="{{ u.profile.avatar.url }}" alt="{{ u.username }}">
-            {% else %}
-              <span class="nav-avatar nav-avatar-fallback">{{ u.username|slice:":1"|upper }}</span>
-            {% endif %}
-            <a href="{% url 'public_profile' u.username %}" style="flex:1; font-weight:800;">
-              {{ u.first_name|default:u.username }} <span class="muted">@{{ u.username }}</span>
-            </a>
-            {% if u.id in friend_ids %}
-              <a class="qm-btn" href="{% url 'friend_chat' u.username %}">💬 Chat</a>
-            {% elif u.id in sent_ids %}
-              <span class="muted">⏳ Request sent</span>
-            {% elif u.id in received_ids %}
-              <span class="muted">📩 Check incoming below</span>
-            {% else %}
-              <form method="post" action="{% url 'send_friend_request' u.id %}" style="margin:0;">
-                {% csrf_token %}
-                <button type="submit" class="qm-btn">Add Friend</button>
-              </form>
-            {% endif %}
+          <div class="lb-row friends-row">
+            <div class="friends-user">
+              {% if u.profile.avatar %}
+                <img class="nav-avatar" src="{{ u.profile.avatar.url }}" alt="{{ u.username }}">
+              {% else %}
+                <span class="nav-avatar nav-avatar-fallback">{{ u.username|slice:":1"|upper }}</span>
+              {% endif %}
+              <a href="{% url 'public_profile' u.username %}">
+                {{ u.first_name|default:u.username }} <span class="muted">@{{ u.username }}</span>
+              </a>
+            </div>
+            <div class="friends-actions">
+              {% if u.id in friend_ids %}
+                <a class="qm-btn" href="{% url 'friend_chat' u.username %}">💬 Chat</a>
+              {% elif u.id in sent_ids %}
+                <span class="muted">⏳ Request sent</span>
+              {% elif u.id in received_ids %}
+                <span class="muted">📩 Check incoming below</span>
+              {% else %}
+                <form method="post" action="{% url 'send_friend_request' u.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="qm-btn">Add Friend</button>
+                </form>
+              {% endif %}
+            </div>
           </div>
         {% empty %}
           <p class="muted" style="margin-top:12px;">No users found.</p>
@@ -91,40 +180,46 @@
   {% if incoming %}
     <div class="sectionhead"><h2>📩 Incoming Requests</h2></div>
     {% for fr in incoming %}
-      <div class="lb-row">
-        <span class="nav-avatar nav-avatar-fallback">{{ fr.from_user.username|slice:":1"|upper }}</span>
-        <a href="{% url 'public_profile' fr.from_user.username %}" style="flex:1; font-weight:800;">
-          {{ fr.from_user.username }}
-        </a>
-        <form method="post" action="{% url 'respond_friend_request' fr.id 'accept' %}" style="margin:0;">
-          {% csrf_token %}
-          <button type="submit" class="qm-btn">Accept</button>
-        </form>
-        <form method="post" action="{% url 'respond_friend_request' fr.id 'decline' %}" style="margin:0;">
-          {% csrf_token %}
-          <button type="submit" class="btn secondary">Decline</button>
-        </form>
+      <div class="lb-row friends-row">
+        <div class="friends-user">
+          <span class="nav-avatar nav-avatar-fallback">{{ fr.from_user.username|slice:":1"|upper }}</span>
+          <a href="{% url 'public_profile' fr.from_user.username %}">{{ fr.from_user.username }}</a>
+        </div>
+        <div class="friends-actions">
+          <form method="post" action="{% url 'respond_friend_request' fr.id 'accept' %}">
+            {% csrf_token %}
+            <button type="submit" class="qm-btn">Accept</button>
+          </form>
+          <form method="post" action="{% url 'respond_friend_request' fr.id 'decline' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn secondary">Decline</button>
+          </form>
+        </div>
       </div>
     {% endfor %}
   {% endif %}
 
   <div class="sectionhead"><h2>My Friends ({{ friends|length }})</h2></div>
   {% for f in friends %}
-    <div class="lb-row">
-      {% if f.profile.avatar %}
-        <img class="nav-avatar" src="{{ f.profile.avatar.url }}" alt="{{ f.username }}">
-      {% else %}
-        <span class="nav-avatar nav-avatar-fallback">{{ f.username|slice:":1"|upper }}</span>
-      {% endif %}
-      <a href="{% url 'public_profile' f.username %}" style="flex:1; font-weight:800;">
-        {{ f.first_name|default:f.username }} <span class="muted">@{{ f.username }}</span>
-      </a>
-      <a class="qm-btn" href="{% url 'friend_chat' f.username %}">💬 Chat</a>
-      <form method="post" action="{% url 'send_duel_challenge' f.username %}" style="margin:0;">
-        {% csrf_token %}
-        <button type="submit" class="btn secondary">⚔️ Duel</button>
-      </form>
-      <a class="btn secondary" href="{% url 'public_profile' f.username %}">View Profile</a>
+    <div class="lb-row friends-row">
+      <div class="friends-user">
+        {% if f.profile.avatar %}
+          <img class="nav-avatar" src="{{ f.profile.avatar.url }}" alt="{{ f.username }}">
+        {% else %}
+          <span class="nav-avatar nav-avatar-fallback">{{ f.username|slice:":1"|upper }}</span>
+        {% endif %}
+        <a href="{% url 'public_profile' f.username %}">
+          {{ f.first_name|default:f.username }} <span class="muted">@{{ f.username }}</span>
+        </a>
+      </div>
+      <div class="friends-actions">
+        <a class="qm-btn" href="{% url 'friend_chat' f.username %}">💬 Chat</a>
+        <form method="post" action="{% url 'send_duel_challenge' f.username %}">
+          {% csrf_token %}
+          <button type="submit" class="btn secondary">⚔️ Duel</button>
+        </form>
+        <a class="btn secondary" href="{% url 'public_profile' f.username %}">View Profile</a>
+      </div>
     </div>
   {% empty %}
     <p class="muted">You have no friends yet. Search above to add some!</p>
