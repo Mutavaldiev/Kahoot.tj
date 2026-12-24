@@ -7,8 +7,8 @@ from quizzes.views import home
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", home, name="home"),
-    path("accounts/", include("allauth.urls")),
     path("accounts/", include("accounts.urls")),
+    path("accounts/", include("allauth.urls")),
     path("quizzes/", include("quizzes.urls")),
     path("games/", include("games.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
