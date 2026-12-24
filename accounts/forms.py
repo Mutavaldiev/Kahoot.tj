@@ -22,7 +22,7 @@ def build_unique_username(email: str) -> str:
 
 class EmailLoginForm(AuthenticationForm):
     username = forms.CharField(label="Email ё Username")
-    remember_me = forms.BooleanField(required=False, initial=True, label="Маро дар хотир дор")
+    remember_me = forms.BooleanField(required=False, initial=True, label="Дар хотир дор")
 
 
 class SignUpForm(forms.ModelForm):
@@ -39,7 +39,7 @@ class SignUpForm(forms.ModelForm):
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
-        if User.objects.filter(email__iexact=email, is_deleted=False).exists():
+        if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Ин email аллакай бақайд гирифта шудааст.")
         return email
 

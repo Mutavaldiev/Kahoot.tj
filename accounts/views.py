@@ -1,6 +1,5 @@
-from django.apps import apps
 from django.contrib import messages
-from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
+from django.contrib.auth import get_user_model, login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.db.models import F, Q
@@ -31,13 +30,6 @@ from .models import (
 User = get_user_model()
 
 
-def _oauth_enabled(provider: str) -> bool:
-    if not apps.is_installed("allauth.socialaccount"):
-        return False
-    SocialApp = apps.get_model("socialaccount", "SocialApp")
-    return SocialApp.objects.filter(provider=provider).exists()
-
-
 def login_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
@@ -45,7 +37,7 @@ def login_view(request):
     if request.method == "POST":
         raw_login = (request.POST.get("username") or "").strip()
         if "@" in raw_login:
-            matched = User.objects.filter(email__iexact=raw_login, is_deleted=False).first()
+            matched = User.objects.filter(email__iexact=raw_login).first()
             if matched:
                 post_data = request.POST.copy()
                 post_data["username"] = matched.username
@@ -57,9 +49,6 @@ def login_view(request):
 
         if form.is_valid():
             user = form.get_user()
-            if user.is_deleted:
-                messages.error(request, "Ин аккаунт бо Soft Delete хомӯш шудааст. Барои барқарорсозӣ бо админ тамос гиред.")
-                return redirect("login")
             login(request, user)
             if not form.cleaned_data.get("remember_me"):
                 request.session.set_expiry(0)
@@ -73,11 +62,6 @@ def login_view(request):
         {
             "form": form,
             "next": request.GET.get("next", ""),
-            "oauth": {
-                "google": _oauth_enabled("google"),
-                "facebook": _oauth_enabled("facebook"),
-                "github": _oauth_enabled("github"),
-            },
         },
     )
 
@@ -96,51 +80,7 @@ def signup(request):
     else:
         form = SignUpForm()
 
-    return render(
-        request,
-        "accounts/signup.html",
-        {
-            "form": form,
-            "oauth": {
-                "google": _oauth_enabled("google"),
-                "facebook": _oauth_enabled("facebook"),
-                "github": _oauth_enabled("github"),
-            },
-        },
-    )
-
-
-@login_required
-@require_POST
-def soft_delete_account(request):
-    user = request.user
-    logout(request)
-    user.soft_delete(actor=user)
-    messages.info(request, "Аккаунти шумо ба таври муваққат (Soft Delete) пӯшида шуд.")
-    return redirect("login")
-
-
-@login_required
-@require_POST
-def hard_delete_account(request):
-    user = request.user
-    confirm = (request.POST.get("confirm_word") or "").strip().upper()
-    if confirm != "DELETE":
-        messages.error(request, "Барои пурра нест кардан (Hard Delete) калимаи DELETE-ро нависед.")
-        return redirect("profile")
-    logout(request)
-    user.delete()
-    messages.warning(request, "Аккаунти шумо пурра (Hard Delete) аз база нест карда шуд.")
-    return redirect("signup")
-
-
-@user_passes_test(lambda u: u.is_superuser)
-@require_POST
-def restore_user_account(request, user_id):
-    target = get_object_or_404(User, id=user_id)
-    target.restore()
-    messages.success(request, f"Аккаунти @{target.username} барқарор шуд.")
-    return redirect("staff_panel")
+    return render(request, "accounts/signup.html", {"form": form})
 
 
 @login_required
@@ -151,14 +91,14 @@ def dashboard(request):
         {
             "my_quizzes": Quiz.objects.filter(owner=request.user).order_by("-created_at")[:6],
             "wins": GamePlayer.objects.filter(user=request.user, place=1).count(),
-            "players": User.objects.filter(is_deleted=False).exclude(pk=request.user.pk).order_by("-xp")[:8],
+            "players": User.objects.exclude(pk=request.user.pk).order_by("-xp")[:8],
         },
     )
 
 
 @user_passes_test(lambda u: u.is_superuser)
 def staff_panel(request):
-    users = User.objects.order_by("is_deleted", "-is_superuser", "username")
+    users = User.objects.order_by("-is_superuser", "username")
     return render(
         request,
         "accounts/staff_panel.html",
@@ -252,15 +192,14 @@ def friends_view(request):
     search_results = []
     if q:
         search_results = list(
-            User.objects.filter(is_deleted=False)
-            .filter(Q(username__icontains=q) | Q(first_name__icontains=q))
+            User.objects.filter(Q(username__icontains=q) | Q(first_name__icontains=q))
             .exclude(id=request.user.id)
             .select_related("profile")[:20]
         )
 
     incoming = FriendRequest.objects.filter(to_user=request.user, status="pending").select_related("from_user", "from_user__profile")
     outgoing = FriendRequest.objects.filter(from_user=request.user, status="pending").select_related("to_user", "to_user__profile")
-    friends = [u for u in _get_friends_list(request.user) if not u.is_deleted]
+    friends = _get_friends_list(request.user)
     friend_ids = {u.id for u in friends}
     sent_ids = {fr.to_user_id for fr in outgoing}
     received_ids = {fr.from_user_id for fr in incoming}
@@ -288,7 +227,7 @@ def friends_view(request):
 
 @login_required
 def chat_view(request, username):
-    partner = get_object_or_404(User, username=username, is_deleted=False)
+    partner = get_object_or_404(User, username=username)
     if partner.id == request.user.id:
         messages.error(request, "Бо худатон чат кушода намешавад.")
         return redirect("friends")
@@ -332,7 +271,7 @@ def chat_view(request, username):
 
 @login_required
 def chat_messages_json(request, username):
-    partner = get_object_or_404(User, username=username, is_deleted=False)
+    partner = get_object_or_404(User, username=username)
     if not _are_friends(request.user, partner):
         return JsonResponse({"ok": False, "messages": []}, status=403)
     after_id = int(request.GET.get("after_id", "0") or 0)
@@ -361,7 +300,7 @@ def chat_messages_json(request, username):
 @login_required
 @require_POST
 def send_friend_request(request, user_id):
-    target = get_object_or_404(User, id=user_id, is_deleted=False)
+    target = get_object_or_404(User, id=user_id)
     if target.id == request.user.id:
         return redirect("friends")
     existing = FriendRequest.objects.filter(
@@ -396,7 +335,7 @@ def respond_friend_request(request, req_id, action):
 
 @login_required
 def public_profile(request, username):
-    target = get_object_or_404(User, username=username, is_deleted=False)
+    target = get_object_or_404(User, username=username)
     profile, _ = UserProfile.objects.get_or_create(user=target)
     equipped, _ = UserMascotEquipped.objects.get_or_create(user=target)
     best_games = (
@@ -420,7 +359,7 @@ def public_profile(request, username):
 @require_POST
 def invite_friend_to_game(request, pin, user_id):
     game = get_object_or_404(Game, pin=pin)
-    target = get_object_or_404(User, id=user_id, is_deleted=False)
+    target = get_object_or_404(User, id=user_id)
     GameInvite.objects.update_or_create(
         game=game, to_user=target, defaults={"from_user": request.user, "accepted": False}
     )
@@ -488,7 +427,7 @@ def _pick_duel_quiz(user):
 @login_required
 @require_POST
 def send_duel_challenge(request, username):
-    opponent = get_object_or_404(User, username=username, is_deleted=False)
+    opponent = get_object_or_404(User, username=username)
     if opponent.id == request.user.id:
         messages.error(request, "Бо худатон дуэл карда намешавад.")
         return redirect("friends")

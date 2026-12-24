@@ -44,25 +44,6 @@
     </form>
   </div>
 
-  <div class="formcard" style="border:1px solid rgba(239,68,68,.35);">
-    <h2>⚠️ Идоракунии несткунии аккаунт</h2>
-    <p class="muted">
-      <strong>Soft Delete:</strong> аккаунт муваққатан пӯшида мешавад ва баъдтар админ барқарор карда метавонад.<br>
-      <strong>Hard Delete:</strong> аккаунт ва маълумоти он пурра аз база нест мешавад.
-    </p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px;">
-      <form method="post" action="{% url 'soft_delete_account' %}" onsubmit="return confirm('Аккаунт муваққатан пӯшида шавад (Soft Delete)?');">
-        {% csrf_token %}
-        <button type="submit" class="btn secondary">Soft Delete</button>
-      </form>
-      <form method="post" action="{% url 'hard_delete_account' %}" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;" onsubmit="return confirm('Ин амал бебозгашт аст! Hard Delete мекунед?');">
-        {% csrf_token %}
-        <input type="text" name="confirm_word" placeholder="DELETE нависед" required style="width:150px;">
-        <button type="submit" class="qm-btn" style="background:#dc2626;">Hard Delete</button>
-      </form>
-    </div>
-  </div>
-
   <div class="sectionhead">
     <h2>🏅 Беҳтарин бозиҳои ман</h2>
   </div>

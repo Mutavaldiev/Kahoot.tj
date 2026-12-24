@@ -3,7 +3,6 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from django.utils import timezone
 
 
 class User(AbstractUser):
@@ -17,29 +16,6 @@ class User(AbstractUser):
     xp = models.PositiveIntegerField(default=0)
     coins = models.PositiveIntegerField(default=0)
     bio = models.CharField(max_length=180, blank=True)
-    is_deleted = models.BooleanField(default=False)
-    deleted_at = models.DateTimeField(null=True, blank=True)
-    deleted_by = models.ForeignKey(
-        "self",
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="deleted_users",
-    )
-
-    def soft_delete(self, actor=None):
-        self.is_deleted = True
-        self.is_active = False
-        self.deleted_at = timezone.now()
-        self.deleted_by = actor
-        self.save(update_fields=["is_deleted", "is_active", "deleted_at", "deleted_by"])
-
-    def restore(self):
-        self.is_deleted = False
-        self.is_active = True
-        self.deleted_at = None
-        self.deleted_by = None
-        self.save(update_fields=["is_deleted", "is_active", "deleted_at", "deleted_by"])
 
     def __str__(self):
         return self.username
